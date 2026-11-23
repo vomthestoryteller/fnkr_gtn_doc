@@ -36,7 +36,6 @@ Load EXR (채널들) → [Save EXR]
 
 | 이름 | 타입 | 설명 |
 | --- | --- | --- |
-| `output_file` | `str` | 저장된 `.exr` 파일의 경로입니다. |
 | `output_part` | `EXRPartArtifact` | 저장된 파트의 디스크립터 — [Display EXR Part](display_exr_part.md) 또는 [Load EXR](load_exr.md) 사용 노드에 연결 가능합니다. |
 
 ## 파라미터 (Parameters) {: #parameters }
@@ -45,22 +44,24 @@ Load EXR (채널들) → [Save EXR]
 | --- | --- | --- | --- |
 | `compression` | `ZIP \| ZIPS \| PIZ \| DWAA \| NONE` | `ZIP` | 출력 파일에 적용되는 코덱입니다. |
 | `pixel_type` | `HALF \| FLOAT` | `HALF` | `HALF`는 16비트 부동소수점(표준)이며, `FLOAT`는 32비트 전체 정밀도입니다. |
+| `output_file` | `str` | `output.exr` | 저장할 파일 이름이며, 프로젝트의 출력 위치를 기준으로 해석됩니다. |
 
 ### 메타데이터 (Metadata) *(기본적으로 접혀 있음)*
 
 | 이름 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
-| `part_name` | `str` | `""` | 이 EXR 파트의 이름입니다. |
-| `pixel_aspect_ratio` | `float` | `1.0` | 픽셀 가로세로 비율입니다. |
-| `owner` | `str` | `""` | 에셋 소유자입니다. |
-| `comments` | `str` | `""` | 자유 텍스트 코멘트입니다. |
-| `capture_date` | `str` | `""` | 캡처 날짜 (예: `2025-01-01T12:00:00`). |
-| `software` | `str` | `""` | 작성 소프트웨어 이름입니다. |
-| `time_code` | `str` | `""` | 편집용 타임코드 (`HH:MM:SS:FF`). |
-| `custom_attributes` | `str` | `""` | JSON 객체 형식의 비표준 헤더 속성입니다. |
+| `metadata_part_name` | `str` | `""` | 이 EXR 파트의 이름입니다. |
+| `metadata_pixel_aspect_ratio` | `float` | `1.0` | 픽셀 가로세로 비율입니다. |
+| `metadata_owner` | `str` | `""` | 에셋 소유자입니다. |
+| `metadata_comments` | `str` | `""` | 자유 텍스트 코멘트입니다. |
+| `metadata_capture_date` | `str` | `""` | 캡처 날짜 (예: `2025-01-01T12:00:00`). |
+| `metadata_software` | `str` | `""` | 작성 소프트웨어 이름입니다. |
+| `metadata_time_code` | `str` | `""` | 편집용 타임코드 (`HH:MM:SS:FF`). |
+| `metadata_custom` | `json` | `{}` | JSON 객체 형식의 비표준 헤더 속성입니다. 위 필드와 중복되는 키(EXR 속성 이름 기준, 예: `owner`, `comments`)는 해당 필드가 비어 있어도 그 필드를 우선하고 삭제됩니다. 라이터가 관리하는 키는 노드를 실패시킵니다(아래 참조). |
 
 ## 팁 및 주의사항
 
+- **커스텀 속성은 파일 구조를 덮어쓸 수 없습니다.** `metadata_custom`이 라이터가 관리하는 키(`compression`, `type`, `channels`, `dataWindow`, `displayWindow`, `tiles`, `chunkCount`, `lineOrder`, `screenWindowCenter`, `screenWindowWidth`, `chromaticities`)를 설정하거나 유효한 JSON 객체가 아니면 노드가 실패합니다. 중복된 타입 지정 필드는 결과 상세 정보에 표시됩니다.
 - **Mode B가 우선 적용됩니다.** `image_in`을 저장하려 했으나 채널 슬롯이 여전히 연결되어 있으면 이미지는 무시됩니다 — 채널 슬롯 연결을 해제하세요.
 - **8비트 소스가 HDR로 변환되지는 않습니다.** Mode A는 디스플레이 참조 8비트 데이터를 [0.0, 1.0] 범위로 정규화할 뿐 하이라이트를 복원하지 않습니다. 실제 HDR 데이터에는 부동소수점 채널과 함께 Mode B를 사용하세요.
 - **용량이 큰 뷰티 렌더에는 `DWAA`를 선택하세요.** 손실 압축이지만 파일 크기가 크게 줄어듭니다. 정확한 값이 중요한 데이터 패스(깊이, 노멀)에는 `ZIP`/`PIZ`를 유지하세요.

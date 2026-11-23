@@ -8,14 +8,14 @@ CoherePrompt 노드는 Cohere의 AI 모델에 대한 연결을 설정합니다.
 
 다음과 같은 경우에 이 노드를 사용합니다:
 
-- 워크플로에서 Cohere의 AI 모델을 사용하고자 할 때
+- 워크플로우에서 Cohere의 AI 모델을 사용하고자 할 때
 - Cohere 모델 고유의 특화된 기능을 활용하고자 할 때
 
 ## 사용 방법
 
 ### 기본 설정
 
-1. 워크플로에 CoherePrompt 노드를 추가합니다.
+1. 워크플로우에 CoherePrompt 노드를 추가합니다.
 1. 이 노드의 출력을 프롬프트 드라이버를 사용할 수 있는 노드(예: Agent)에 연결합니다.
 
 ### 파라미터 (Parameters) {: #parameters }
@@ -37,7 +37,7 @@ CoherePrompt 노드는 Cohere의 AI 모델에 대한 연결을 설정합니다.
 
 Cohere를 사용하는 에이전트를 생성하려는 경우:
 
-1. 워크플로에 CoherePrompt 노드를 추가합니다.
+1. 워크플로우에 CoherePrompt 노드를 추가합니다.
 1. "driver" 출력을 Agent의 "prompt_driver" 입력에 연결합니다.
 
 시도해 볼 만한 작업:

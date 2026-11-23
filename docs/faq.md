@@ -81,7 +81,7 @@ Advanced Media Library를 설치하려면 **y**를, 설치를 건너뛰려면 **
 
 버전 0.64.0에서는 Advanced Media Library에서 지원 중단되었던 노드들이 제거되었습니다. 이 노드들은 이전에 지원 중단 예정으로 표시되었으며, 더 유연한 대안 노드로 대체되었습니다.
 
-지원 중단된 노드를 사용하는 워크플로우가 있는 경우 [MIGRATION.md](https://github.com/griptape-ai/griptape-nodes/blob/main/MIGRATION.md) 가이드를 참조하세요. 이 종합 가이드에는 다음 내용이 포함되어 있습니다:
+지원 중단된 노드를 사용하는 워크플로우가 있는 경우 [MIGRATION.md](https://github.com/griptape-ai/griptape-nodes-engine/blob/main/MIGRATION.md) 가이드를 참조하세요. 이 종합 가이드에는 다음 내용이 포함되어 있습니다:
 
 - 제거된 노드 및 대체 노드의 전체 목록
 - 단계별 마이그레이션 지침
@@ -132,7 +132,7 @@ gtn libraries sync
 
 Griptape Nodes Desktop을 사용하는 경우, [앱 설정](guides/desktop/app_settings.md#release-channels)에서 **Release Channel**을 **Nightly**로 전환하세요. Nightly 빌드는 매일 배포되며 앱과 함께 프리릴리즈 엔진 및 에디터 빌드가 번들로 제공됩니다. 재설치할 필요 없이 언제든지 **Stable**로 다시 전환할 수 있습니다.
 
-엔진을 직접 설치한 경우, 프리릴리즈 엔진은 [latest](https://github.com/griptape-ai/griptape-nodes/releases/tag/latest) 태그로 하루에 두 번 게시됩니다.
+엔진을 직접 설치한 경우, 프리릴리즈 엔진은 [latest](https://github.com/griptape-ai/griptape-nodes-engine/releases/tag/latest) 태그로 하루에 두 번 게시됩니다.
 
 프리릴리즈 업데이트 채널로 전환하려면 다음 명령어를 실행하세요:
 

@@ -8,7 +8,7 @@ AnthropicPrompt 노드는 Anthropic의 AI 모델(예: Claude)에 대한 연결�
 
 다음과 같은 경우에 이 노드를 사용합니다:
 
-- 워크플로에서 Anthropic의 대화 모델을 사용하고자 할 때
+- 워크플로우에서 Anthropic의 대화 모델을 사용하고자 할 때
 - 에이전트가 Anthropic 모델과 상호작용하는 방식을 맞춤 설정할 때
 - Anthropic 모델 응답에 대한 특정 설정을 제어할 때
 
@@ -16,7 +16,7 @@ AnthropicPrompt 노드는 Anthropic의 AI 모델(예: Claude)에 대한 연결�
 
 ### 기본 설정
 
-1. 워크플로에 AnthropicPrompt 노드를 추가합니다.
+1. 워크플로우에 AnthropicPrompt 노드를 추가합니다.
 1. 이 노드의 출력을 Claude와 같은 Anthropic 프롬프트 모델을 사용할 수 있는 노드(예: Agent)에 연결합니다!
 
 ### 파라미터 (Parameters) {: #parameters }
@@ -38,7 +38,7 @@ AnthropicPrompt 노드는 Anthropic의 AI 모델(예: Claude)에 대한 연결�
 
 특정 설정을 갖춘 Anthropic 모델을 사용하는 에이전트를 생성하는 방법:
 
-1. 워크플로에 AnthropicPrompt를 추가합니다.
+1. 워크플로우에 AnthropicPrompt를 추가합니다.
 1. "driver" 출력을 Agent의 "prompt_driver" 입력에 연결합니다.
 1. 이제 해당 에이전트는 사용자가 설정한 맞춤 설정을 기반으로 Claude를 사용합니다.
 

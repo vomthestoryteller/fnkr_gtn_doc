@@ -130,6 +130,16 @@
 
 Reset은 라이브러리 패키지를 다시 다운로드하므로, 무거운 라이브러리는 시간이 조금 걸릴 수 있습니다. 엔진이 이미 라이브러리의 패키지를 로드했다면 실행 중에는 교체할 수 없습니다. 이 경우 Reset은 다음번 엔진 시작 시 완료되며, Griptape Nodes는 엔진을 다시 시작하라고 안내합니다. 스튜디오 환경이 제공하는 라이브러리는 여기에서 Reset할 수 없습니다. 해당 환경을 설정한 담당자에게 문의하세요.
 
+### "라이브러리가 더 오래된 구성 요소를 설치한다는 경고가 표시됩니다" (A library warns that it installs older components) {: #a-library-warns-that-it-installs-older-components }
+
+경고에는 "Installs components older than the ones Griptape Nodes runs on"라고 표시되며, 각 패키지가 두 버전과 함께 나열됩니다. 라이브러리의 환경은 Griptape Nodes 자체 패키지보다 앞에 놓이므로, Griptape Nodes는 이 오래된 사본을 사용하게 되고 라이브러리와 무관한 기능이 깨질 수 있습니다. 라이브러리 자체는 계속 작동합니다.
+
+오래된 패키지는 대개 이전 설치에서 남은 것입니다. 예를 들어 개발 중인 라이브러리에서 `uv sync`를 실행하면 해당 라이브러리의 개발 도구도 함께 설치됩니다. 라이브러리를 업데이트하거나 다시 로드해도 이 패키지는 제거되지 않습니다. 이 경우 위에서 설명한 대로 라이브러리 행의 **Reset**을 누르면 라이브러리가 현재 선언한 내용으로 환경을 다시 구성하고 경고가 사라집니다.
+
+![Griptape Nodes 라이브러리 행에 빨간색 Problems 레이블과 그 옆의 Reset 버튼이 표시된 Libraries 패널](../assets/img/libraries/libraries-reset_on_problem_row.png)
+
+라이브러리 자체가 오래된 버전을 요구하는 경우에는 Reset으로 해결되지 않으며, Reset 후에 경고가 다시 나타납니다. 이 경우 라이브러리 작성자에게 알려 주세요.
+
 ### "에디터에서 노드가 깨졌거나 빨간색으로 표시됩니다" {: #a-node-looks-broken-or-red-in-the-editor }
 
 엔진이 해당 노드를 생성할 수 없었음을 의미하며, 대개 라이브러리 로드에 실패했기 때문입니다. 워크플로우 파일이 손상되지 않도록 에디터가 플레이스홀더로 교체합니다. **Libraries** 패널의 **Errors** 필터에서 근본적인 로드 오류를 확인하세요. 문제를 해결한 후 워크플로우를 다시 열면 실제 노드가 다시 사용됩니다.

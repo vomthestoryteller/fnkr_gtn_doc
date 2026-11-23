@@ -12,7 +12,7 @@ GrokPrompt 노드는 xAI의 Grok 모델에 대한 연결을 설정합니다.
 
 다음과 같은 경우에 이 노드를 사용합니다:
 
-- 워크플로에서 Grok의 대화 모델을 사용하고자 할 때
+- 워크플로우에서 Grok의 대화 모델을 사용하고자 할 때
 - 에이전트가 Grok 모델과 상호작용하는 방식을 맞춤 설정할 때
 - Grok 모델 응답에 대한 특정 설정을 제어할 때
 
@@ -20,7 +20,7 @@ GrokPrompt 노드는 xAI의 Grok 모델에 대한 연결을 설정합니다.
 
 ### 기본 설정
 
-1. 워크플로에 GrokPrompt 노드를 추가합니다.
+1. 워크플로우에 GrokPrompt 노드를 추가합니다.
 1. 출력을 Grok 프롬프트 모델을 사용할 수 있는 노드(예: Agent)에 연결합니다!
 
 ### 파라미터 (Parameters) {: #parameters }
@@ -41,7 +41,7 @@ GrokPrompt 노드는 xAI의 Grok 모델에 대한 연결을 설정합니다.
 
 특정 설정을 갖춘 Grok 모델을 사용하는 에이전트를 생성하는 방법:
 
-1. 워크플로에 GrokPrompt를 추가합니다.
+1. 워크플로우에 GrokPrompt를 추가합니다.
 1. **prompt_model_config** 출력을 Agent의 **prompt_model_config** 입력에 연결합니다.
 1. 이제 해당 에이전트는 사용자의 맞춤 설정을 적용하여 Grok을 사용합니다.
 

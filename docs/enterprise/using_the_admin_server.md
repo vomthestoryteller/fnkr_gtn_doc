@@ -59,7 +59,7 @@ http://admin.internal.example.com:8080
 
 - **활성화가 즉시 실패함**: 라이선스 키가 완전히 붙여넣어졌는지, 만료되지 않았는지 확인하세요. 키가 올바르다면 **Griptape Server Endpoint**가 맞는지, 머신에서 해당 서버에 접근할 수 있는지 확인합니다. 브라우저에서 `http://<admin-server-address>/health`를 열어보세요. 정상적인 서버는 `{"status":"ok"}`로 응답합니다.
 - **이전에는 활성화되었으나 지금은 실패함**: 라이선스가 만료되었을 수 있습니다. 조직 관리자에게 새 라이선스를 요청하세요.
-- **활성화 후 일부 기능에서 오류 반환**: Admin Server가 [전송 규칙(forwarding rules)](admin_server.md#forwarding-rules)으로 구성된 경우 허용되지 않은 경로는 `403 {"error":"path not permitted"}`로 거부됩니다. 해당 기능의 경로가 아웃바운드로 허용되어 있는지 Admin Server 운영자에게 문의하세요.
+- **활성화 후 일부 기능에서 오류 반환**: Admin Server가 [전송 규칙(forwarding rules)](admin_server.md#forwarding)으로 구성된 경우 허용되지 않은 경로는 `403 {"error":"path not permitted"}`로 거부됩니다. 해당 기능의 경로가 아웃바운드로 허용되어 있는지 Admin Server 운영자에게 문의하세요.
 - **활성화는 성공하지만 다운로드 또는 미리 보기가 실패함**: **Route HTTPS traffic through this server**가 활성화되어 있는지 확인하고 엔진을 다시 시작하세요. 운영자에게 Admin Server 0.4.0 이상 사용 여부와 허용된 터널 대상을 확인해 달라고 요청하세요. 자세한 내용은 [Admin Server를 통해 HTTPS 트래픽 라우팅하기](#route-https-traffic-through-the-admin-server)를 참조하세요.
 - **다운로드에서 `tunnel host not permitted` 또는 `tunnel host unreachable` 오류가 표시됨**: 오류 메시지와 표시된 대상 호스트를 운영자에게 전달하세요. 라이선스 문제가 아니라 Admin Server의 차단된 터널 대상이나 연결 실패를 나타냅니다. 자세한 내용은 [Admin Server 문제 해결 섹션](admin_server.md#troubleshooting)을 참조하세요.
 - **모든 요청에서 오류 반환**: 모든 요청이 실패하면 Admin Server 자체가 Griptape Cloud에 접근하지 못하고 있을 수 있습니다. 이는 운영자 측의 문제이므로 [Admin Server 문제 해결 섹션](admin_server.md#troubleshooting)을 참조하세요.

@@ -41,11 +41,11 @@ Diffusion Pipeline Builder는 여러 AI 모델 제공업체를 지원합니다:
 
 ### 기본 설정
 
-Diffusion Pipeline 시스템은 두 개의 노드로 구성된 워크플로를 사용합니다:
+Diffusion Pipeline 시스템은 두 개의 노드로 구성된 워크플로우를 사용합니다:
 
 1. **Builder 구성**:
 
-    - 워크플로에 "Diffusion Pipeline Builder" 노드를 추가합니다.
+    - 워크플로우에 "Diffusion Pipeline Builder" 노드를 추가합니다.
     - 원하는 제공업체(Flux, Stable Diffusion 등)를 선택합니다.
     - 제공업체별 파라미터(모델, LoRA, 최적화)를 구성합니다.
     - Builder를 실행하여 파이프라인을 캐시합니다.
@@ -142,7 +142,7 @@ Automatic 모드는 감지된 디바이스에 모델을 맞추는 데 필요한 
 ## 성능 최적화 (Performance Optimization) {: #performance-optimization }
 
 - **파이프라인 재사용**: 하나의 Builder에 여러 런타임 노드를 연결하여 한 번 빌드하고 여러 번 생성하세요.
-- **캐시 관리**: 파이프라인은 자동으로 캐시되어 워크플로 실행 간에 재사용됩니다.
+- **캐시 관리**: 파이프라인은 자동으로 캐시되어 워크플로우 실행 간에 재사용됩니다.
 - **메모리 관리**: 하드웨어 환경에 맞게 Builder에서 최적화 설정을 구성하세요.
 - **미리보기 설정**: 더 빠른 생성을 원하면 중간 미리보기를 비활성화하세요.
 

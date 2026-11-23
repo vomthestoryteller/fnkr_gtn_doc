@@ -1,6 +1,9 @@
+<!-- GENERATED FILE - DO NOT EDIT BY HAND.
+     Regenerate with `make docs/settings-reference` after changing the Settings model. -->
+
 # 설정 레퍼런스 (Configuration Reference) {: #configuration-reference }
 
-카테고리별로 분류된 모든 Griptape Nodes 엔진 설정 항목입니다. 각 설정은 모든 `griptape_nodes_config.json` 파일에 지정할 수 있습니다(로드 순서는 [엔진 구성](../guides/configuration.md) 참조). 중첩된 설정은 전체 점(.) 구분 키로 나열합니다. 이 형식은 `griptape-nodes config show`가 받는 형식이며 아래의 환경 변수 이름도 이 형식으로 만들어집니다. 설정 파일에서는 키의 각 부분을 JSON 객체로 중첩해야 합니다. 예를 들어 `worker.heartbeat_timeout_s`는 `{"worker": {"heartbeat_timeout_s": 30}}`입니다. `"worker.heartbeat_timeout_s"`처럼 평평한 키는 무시됩니다. `GTN_CONFIG_*` 환경 변수가 있는 설정은 환경 변수를 통해 재정의할 수도 있습니다. `GTN_CONFIG_<PATH>` 형식에서는 점 구분 키의 각 부분 사이에 `__`를 사용합니다. 리스트 값 설정은 설정 파일에서 직접 편집해야 하며, 환경 변수가 JSON 리스트를 받도록 표시된 경우에만 예외입니다. 매핑 키는 대소문자를 구분하여 일치하지만 전체 변수 이름은 소문자로 변환되므로 이미 소문자인 키만 환경 변수에서 접근할 수 있습니다(자세한 내용은 가이드 참조).
+카테고리별로 분류된 모든 Griptape Nodes 엔진 설정 항목입니다. 각 설정은 모든 `griptape_nodes_config.json` 파일에 지정할 수 있습니다(로드 순서는 [엔진 구성](../guides/configuration.md) 참조). 중첩된 설정은 전체 점(.) 구분 키로 나열합니다. 이 형식은 `griptape-nodes config show`가 받는 형식이며 아래의 환경 변수 이름도 이 형식으로 만들어집니다. 설정 파일에서는 키의 각 부분을 JSON 객체로 중첩해야 합니다. 예를 들어 `worker.library_load_timeout_s`는 `{"worker": {"library_load_timeout_s": 30}}`입니다. `"worker.library_load_timeout_s"`처럼 평평한 키는 무시됩니다. `GTN_CONFIG_*` 환경 변수가 있는 설정은 환경 변수를 통해 재정의할 수도 있습니다. `GTN_CONFIG_<PATH>` 형식에서는 점 구분 키의 각 부분 사이에 `__`를 사용하고, 매핑 값 설정의 항목에는 `GTN_CONFIG_<NAME>__<KEY>` 형식을 사용합니다. 리스트 값 설정은 설정 파일에서 직접 편집해야 하며, 환경 변수가 JSON 리스트를 받도록 표시된 경우에만 예외입니다. 매핑 키는 대소문자를 구분하여 일치하지만 전체 변수 이름은 소문자로 변환되므로 이미 소문자인 키만 환경 변수에서 접근할 수 있습니다(자세한 내용은 가이드 참조).
 
 ## 파일 시스템 (File System) {: #file-system }
 
@@ -12,9 +15,11 @@
 | `static_files_directory` | string | `"staticfiles"` | `GTN_CONFIG_STATIC_FILES_DIRECTORY` | 워크스페이스 디렉토리를 기준으로 한 정적 파일 디렉토리의 상대 경로입니다. |
 | `sandbox_library_directory` | string | `"sandbox_library"` | `GTN_CONFIG_SANDBOX_LIBRARY_DIRECTORY` | 샌드박스 라이브러리 디렉토리의 경로입니다(노드 개발 시 유용). 상대 경로는 워크스페이스 디렉토리를 기준으로 해석되며 절대 경로는 그대로 사용됩니다. `~`와 경로 뒤쪽의 환경 변수는 확장됩니다. `$`로 시작하는 값은 대신 비밀 이름으로 조회됩니다. |
 | `libraries_directory` | string | `"libraries"` | `GTN_CONFIG_LIBRARIES_DIRECTORY` | `libraries_to_download`에서 설치된 라이브러리가 설치되는 디렉토리의 경로입니다. 이곳에 설치된 라이브러리는 자동으로 로드됩니다. 다른 항목은 `libraries_to_register`(에디터의 **Add Library**)에 경로를 추가하기 전까지 로드되지 않습니다. 상대 경로는 워크스페이스 디렉토리를 기준으로 해석되며 절대 경로는 그대로 사용됩니다. 프로젝트는 프로젝트 템플릿의 `libraries_dir` 필드(상위 프로젝트 체인을 따라 상속 가능)로 이 위치를 재정의할 수 있습니다. 이 필드는 이 값보다 우선하므로 하위 프로젝트가 상위 프로젝트의 라이브러리 설치 위치를 공유할 수 있습니다. |
-| `ffmpeg_directory` | string | `""` | `GTN_CONFIG_FFMPEG_DIRECTORY` | 엔진이 처음 사용할 때 다운로드하는 ffmpeg/ffprobe 바이너리를 보관하는 디렉토리의 절대 경로입니다. 다른 디렉토리 설정과 달리 워크스페이스를 기준으로 해석되지 않습니다. ffmpeg 캐시는 워크스페이스가 아니라 머신에 속하므로 모든 워크스페이스와 프로젝트에서 공유됩니다. 상대 경로는 경고와 함께 무시됩니다. 빈 값(기본값)은 엔진 데이터 디렉토리의 `ffmpeg` 폴더를 의미합니다. 이 폴더는 `<XDG_DATA_HOME>/griptape_nodes`이며, `GTN_ENGINE_DATA_DIR`이 설정된 경우 해당 경로입니다. 다운로드 대신 자체 바이너리를 제공하려면 ffmpeg, ffprobe 및 빈 `installed.crumb` 파일이 포함된 `bin/<platform>/` 디렉토리를 지정하세요. |
+| `ffmpeg_directory` | string | `""` | `GTN_CONFIG_FFMPEG_DIRECTORY` | 엔진이 처음 사용할 때 다운로드하는 ffmpeg/ffprobe 바이너리를 보관하는 디렉토리의 절대 경로입니다. 다른 디렉토리 설정과 달리 워크스페이스를 기준으로 해석되지 않습니다. ffmpeg 캐시는 워크스페이스가 아니라 머신에 속하므로 모든 워크스페이스와 프로젝트에서 공유됩니다. 상대 경로는 경고와 함께 무시됩니다. 빈 값(기본값)은 엔진 데이터 디렉토리의 `ffmpeg` 폴더를 의미합니다. 이 폴더는 `<XDG_DATA_HOME>/griptape_nodes`이며, `GTN_ENGINE_DATA_DIR`이 설정된 경우 해당 경로입니다. 실행되는 ffmpeg의 우선순위는 다음과 같습니다. 여기에 제공한 바이너리가 가장 먼저 사용되고, 그다음 `PATH`에 있는 ffmpeg와 ffprobe, 마지막으로 이 디렉토리로 다운로드한 바이너리입니다. 비워 두면 `PATH`를 재정의하지 않습니다. 자체 바이너리를 제공하려면 이 값을 설정하고 ffmpeg, ffprobe 및 빈 `installed.crumb` 파일을 `bin/<platform>/` 폴더에 넣으세요. static-ffmpeg는 이 마커 파일을 설치 완료의 증거로 취급합니다. |
 | `synced_workflows_directory` | string | `"synced_workflows"` | `GTN_CONFIG_SYNCED_WORKFLOWS_DIRECTORY` | 워크스페이스 디렉토리를 기준으로 한 동기화된 워크플로우 디렉토리의 상대 경로입니다. |
 | `enable_workspace_file_watching` | boolean | `true` | `GTN_CONFIG_ENABLE_WORKSPACE_FILE_WATCHING` | 동기화된 워크플로우 디렉토리에 대한 파일 감시(file watching) 활성화 여부 |
+| `refresh_previews_on_file_change` | boolean | `true` | `GTN_CONFIG_REFRESH_PREVIEWS_ON_FILE_CHANGE` | 컴퓨터에 있는 파일의 이미지, 비디오, 오디오 미리보기를 파일이 저장되는 즉시 갱신합니다. 다른 앱에서 편집한 경우도 포함됩니다. |
+| `refresh_previews_max_files` | integer | `1000` | `GTN_CONFIG_REFRESH_PREVIEWS_MAX_FILES` | `refresh_previews_on_file_change`를 위해 한 번에 감시하는 최대 파일 수입니다. 가장 오래전에 표시된 파일의 미리보기부터 갱신이 중지됩니다. 파일 1000개를 감시해도 CPU 코어 하나의 1%에도 훨씬 못 미치게 사용합니다. 느린 머신이나 네트워크 드라이브에서는 값을 낮추고, 이보다 많은 파일을 표시하는 워크플로우에서는 값을 높이세요. |
 
 ## 애플리케이션 이벤트 (Application Events) {: #application-events }
 
@@ -22,7 +27,23 @@
 
 | 설정 | 유형 | 기본값 | 환경 변수 | 설명 |
 | --- | --- | --- | --- | --- |
-| `app_events` | object | (중첩 객체) | `GTN_CONFIG_APP_EVENTS__ON_APP_INITIALIZATION_COMPLETE__REQUIRES_ENGINE` | 중첩 설정입니다. 나열된 하위 키는 환경 변수에서 설정할 수 있으며 모든 하위 키는 설정 파일에서 직접 편집할 수 있습니다. |
+| `app_events.on_app_initialization_complete.libraries_to_download` | array of (string or [LibraryDownload](#librarydownload)) | `[]` | 해당 없음 (설정 파일 편집) | 엔진이 시작될 때 `libraries_directory`로 자동 다운로드할 라이브러리입니다. 각 항목은 Git URL 문자열 하나이거나, `git_url`과 선택적 PEP 440 `version` 고정 및 매니페스트 `name`을 가진 객체입니다. Git URL은 전체 URL 또는 GitHub 축약형(예: 'user/repo')을 지원합니다. 선택적으로 @ref 구문으로 브랜치, 태그 또는 커밋을 지정할 수 있습니다(예: 'user/repo@stable' 또는 'https://github.com/user/repo@v1.0.0'). ref를 지정하지 않으면 저장소의 기본 브랜치를 사용합니다. 엔진은 각 항목을 고정된 버전으로 준비하며 잘못된 설치 버전을 덮어쓸 수 있습니다. `libraries_to_register`에만 나열된 라이브러리는 절대 덮어쓰지 않습니다. |
+| `app_events.on_app_initialization_complete.libraries_to_register` | array of (string or [LibraryRegistration](#libraryregistration)) | `[]` | 해당 없음 (설정 파일 편집) | 엔진이 시작할 때 로드하는 라이브러리입니다. 각 항목은 단일 `griptape_nodes_library.json` 파일의 경로이거나 하나 이상의 라이브러리를 담은 폴더일 수 있습니다. 토글을 사용해 라이브러리를 활성화하거나 건너뜁니다. 라이브러리의 노드가 실행되는 위치는 설정이 아닙니다. `pip_dependencies_exec`를 선언한 라이브러리는 노드를 워커에서 실행합니다. |
+| `app_events.on_app_initialization_complete.workflows_to_register` | array of string | `[]` | 해당 없음 (설정 파일 편집) | |
+| `app_events.on_app_initialization_complete.secrets_to_register` | (array of string) or object | `{"HF_TOKEN": "", "GT_CLOUD_API_KEY": ""}` | `GTN_CONFIG_APP_EVENTS__ON_APP_INITIALIZATION_COMPLETE__SECRETS_TO_REGISTER__<KEY>` | 등록할 핵심 비밀(secret)입니다. 비밀 이름의 리스트(기본값은 빈 값)이거나 이름을 기본값에 매핑하는 딕셔너리일 수 있습니다. 라이브러리별 비밀은 라이브러리 설정에서 자동으로 등록됩니다. |
+| `app_events.on_app_initialization_complete.models_to_download` | array of string | `[]` | 해당 없음 (설정 파일 편집) | |
+| `app_events.events_to_echo_as_retained_mode` | array of string | `["CreateConnectionRequest", "DeleteConnectionRequest", "CreateFlowRequest", ...]` (22개 항목) | 해당 없음 (설정 파일 편집) | |
+
+## 프로젝트 (Projects) {: #projects }
+
+프로젝트 템플릿 구성 및 등록
+
+| 설정 | 유형 | 기본값 | 환경 변수 | 설명 |
+| --- | --- | --- | --- | --- |
+| `app_events.on_app_initialization_complete.projects_to_register` | array of (string or [PerPlatformProjectPath](#perplatformprojectpath)) | `[]` | 해당 없음 (설정 파일 편집) | 시작할 때 로드할 프로젝트 항목의 목록입니다. 각 항목은 (1) 단일 경로 문자열(`${ENV_VAR}` 및 `~` 확장 지원) 또는 (2) 같은 프로젝트가 OS마다 다른 경로로 해석되는 크로스 플랫폼 배포를 위한, 선택적 `linux`, `darwin`, `windows`, `default` 키를 가진 플랫폼별 매핑입니다. 경로 항목은 단일 `griptape-nodes-project.yml` 파일을 가리키거나, 모든 `griptape-nodes-project.yml` 파일을 재귀적으로 검색하는 디렉토리를 가리킬 수 있습니다(각 파일은 등록된 템플릿으로 로드됩니다). 디렉토리 항목은 그대로 유지되며 시작할 때마다 다시 검색됩니다. 검색된 파일이 개별 항목으로 확장되지는 않습니다. 활성 플랫폼과 일치하는 키가 없고 `default`도 없는 플랫폼별 항목은 경고와 함께 건너뜁니다. |
+| `app_events.on_app_initialization_complete.requires_engine` | string | `null` | `GTN_CONFIG_APP_EVENTS__ON_APP_INITIALIZATION_COMPLETE__REQUIRES_ENGINE` | 실행 중인 엔진이 만족해야 하는 PEP 440 버전 지정자입니다(예: `>=0.5,<0.6`). 일치하지 않으면 프로젝트 활성화가 차단됩니다. 보통 프로젝트 인접 설정에 지정하여 프로젝트가 자신이 실행되는 엔진 버전의 기준이 되게 합니다. |
+| `project_file` | string | `null` | `GTN_CONFIG_PROJECT_FILE` | 엔진 시작 시 처음에 로드할 프로젝트 파일(`griptape-nodes-project.yml`)의 경로입니다. 설정된 경우 기본 위치인 `<workspace_directory>/griptape-nodes-project.yml`을 재정의합니다. 경로가 존재하지 않으면 워크스페이스 기본값으로 대체됩니다. 특수 값 `<system-defaults>`는 엔진이 워크스페이스 기본값 대체를 하지 않고 의도적으로 시스템 기본값을 사용함을 뜻합니다(워크스페이스의 `griptape-nodes-project.yml`이 자동 검색되지 않습니다). 엔진이 의도적으로 시스템 기본값을 사용하는 경우 이 값을 저장합니다. |
+| `project_workspaces` | object | `{}` | `GTN_CONFIG_PROJECT_WORKSPACES__<KEY>` | 프로젝트 식별자를 워크스페이스 디렉토리 재정의에 매핑합니다. 키는 프로젝트 ID 또는 프로젝트 파일 경로일 수 있습니다. 먼저 로드된 프로젝트 ID와 비교하고, 일치하는 항목이 없으면 프로젝트 파일 경로로 간주합니다. 프로젝트가 로드될 때 키와 일치하면 프로젝트 인접 설정이나 자동 기본값 대신 해당 값을 워크스페이스 디렉토리로 사용합니다. |
 
 ## 실행 (Execution) {: #execution }
 
@@ -33,10 +54,13 @@
 | `log_level` | `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG` 중 하나 | `"INFO"` | `GTN_CONFIG_LOG_LEVEL` | 엔진의 로깅 상세도입니다. 가장 낮은 수준부터 높은 수준 순으로 CRITICAL, ERROR, WARNING, INFO, DEBUG 중 하나입니다. |
 | `workflow_execution_mode` | `sequential`, `parallel` 중 하나 | `"sequential"` | `GTN_CONFIG_WORKFLOW_EXECUTION_MODE` | 노드 처리를 위한 워크플로우 실행 모드입니다. SEQUENTIAL 모드는 max_nodes_in_parallel=1을 사용하여 노드를 한 번에 하나씩 실행합니다. PARALLEL 모드는 설정된 max_nodes_in_parallel 값을 사용합니다. |
 | `max_nodes_in_parallel` | integer | `5` | `GTN_CONFIG_MAX_NODES_IN_PARALLEL` | 병렬 실행 시 한 번에 실행되는 최대 노드 수입니다. |
-| `worker.heartbeat_interval_s` | number | `5.0` | `GTN_CONFIG_WORKER__HEARTBEAT_INTERVAL_S` | 오케스트레이터가 보내는 워커 하트비트 확인 요청 사이의 간격(초)입니다. |
-| `worker.heartbeat_timeout_s` | number | `15.0` | `GTN_CONFIG_WORKER__HEARTBEAT_TIMEOUT_S` | 워커가 하트비트에 응답하지 않은 채 이 시간(초)이 지나면 워커를 제거합니다. 워커는 오케스트레이터의 신호가 이 시간 동안 없으면 자체 종료하지만, 최소 30초 이후에만 종료합니다. 이는 확인 요청을 보내지 못할 만큼 바쁜 오케스트레이터를 종료된 것으로 잘못 판단하지 않기 위해서입니다. |
-| `worker.library_load_timeout_s` | number | `600.0` | `GTN_CONFIG_WORKER__LIBRARY_LOAD_TIMEOUT_S` | 워커가 라이브러리를 로드하는 데 허용되는 시간(초)입니다. 노드를 실행할 때 라이브러리 워커의 로드 완료를 기다리는 시간과 프로젝트 전환 시 각 워커가 새 프로젝트를 적용하는 데 기다리는 시간을 제한합니다. 대형 라이브러리(예: torch, diffusers)를 처음 설치하는 경우 2분을 쉽게 넘을 수 있습니다. 하트비트에는 영향을 주지 않습니다. 하트비트는 `worker.heartbeat_timeout_s`를 참조하세요. |
-| `worker.command_prefix` | array of string | `[]` | `GTN_CONFIG_WORKER__COMMAND_PREFIX` (JSON 리스트) | 라이브러리 워커 프로세스를 시작하는 명령 앞에 붙이는 단어 목록입니다. 다른 도구가 준비한 환경(예: 라이브러리 패키지를 해석하는 패키지 관리자)에서 워커를 실행할 수 있습니다. 기본값인 빈 목록이면 워커를 직접 시작합니다. 각 단어에는 `{library_request}`, `{library_name}`, `{engine_version}`, `{python_version}`을 포함할 수 있으며 워커마다 채워집니다. `{library_request}`는 `GTN_LIBRARY_WORKER_REQUESTS` 환경 변수에서 해당 라이브러리 항목이며, 정확히 `{library_request}`인 단어는 항목의 공백으로 구분된 부분마다 하나의 단어가 됩니다. `{library_name}`은 라이브러리 이름, `{engine_version}`은 이 엔진의 버전, `{python_version}`은 실행 중인 Python의 major.minor 버전입니다. 워커는 항상 이 엔진의 Python 인터프리터를 사용하므로, 접두사가 준비하는 환경은 해당 Python용이어야 합니다. 단어에 `{library_request}`가 있는데 라이브러리에 항목이 없으면 접두사 없이 워커를 시작합니다. 단, `library.provisioned_by`가 `environment`인 경우에는 워커를 시작하지 않고 라이브러리에 그 이유를 보고합니다. 환경 변수는 JSON 리스트를 받습니다. 예: `GTN_CONFIG_WORKER\_\_COMMAND_PREFIX='["env-tool", "run", "{library_request}", "--"]'` |
+| `max_loop_iterations_in_parallel` | integer | `0` | `GTN_CONFIG_MAX_LOOP_ITERATIONS_IN_PARALLEL` | 루프가 모든 항목을 한 번에 실행할 때 동시에 실행되는 최대 루프 반복 횟수입니다. 0은 제한이 없음을 의미합니다. |
+| `worker.library_load_timeout_s` | number | `600.0` | `GTN_CONFIG_WORKER__LIBRARY_LOAD_TIMEOUT_S` | 워커가 라이브러리를 로드하는 데 허용되는 시간(초)입니다. 이 엔진이 시작한 워커가 엔진에 연결하는 데 걸릴 수 있는 시간, 노드를 실행할 때 라이브러리 워커의 로드 완료를 기다리는 시간, 프로젝트 전환 시 각 워커가 새 프로젝트를 적용하는 데 기다리는 시간을 제한합니다. 대형 라이브러리(예: torch, diffusers)를 처음 설치하는 경우 2분을 쉽게 넘을 수 있습니다. |
+| `worker.command_prefix` | array of string | `[]` | `GTN_CONFIG_WORKER__COMMAND_PREFIX` (JSON 리스트) | 라이브러리 워커 프로세스를 시작하는 명령 앞에 붙이는 단어 목록입니다. 다른 도구가 준비한 환경(예: 라이브러리 패키지를 해석하는 패키지 관리자)에서 워커를 실행할 수 있습니다. 기본값인 빈 목록이면 워커를 직접 시작합니다. 각 단어에는 `{library_request}`, `{library_name}`, `{engine_version}`, `{python_version}`을 포함할 수 있으며 워커마다 채워집니다. `{library_request}`는 `GTN_LIBRARY_WORKER_REQUESTS` 환경 변수에서 해당 라이브러리 항목이며, 정확히 `{library_request}`인 단어는 항목의 공백으로 구분된 부분마다 하나의 단어가 됩니다. `{library_name}`은 라이브러리 이름, `{engine_version}`은 이 엔진의 버전, `{python_version}`은 실행 중인 Python의 major.minor 버전입니다. 워커는 항상 이 엔진의 Python 인터프리터를 사용하므로, 접두사가 준비하는 환경은 해당 Python용이어야 합니다. 단어에 `{library_request}`가 있는데 라이브러리에 항목이 없으면 접두사 없이 워커를 시작합니다. 단, `library.provisioned_by`가 `environment`인 경우에는 워커를 시작하지 않고 라이브러리에 그 이유를 보고합니다. 환경 변수는 JSON 리스트를 받습니다. 예: `GTN_CONFIG_WORKER__COMMAND_PREFIX='["env-tool", "run", "{library_request}", "--"]'` |
+| `distributed_execution.library_engines` | object | `{}` | `GTN_CONFIG_DISTRIBUTED_EXECUTION__LIBRARY_ENGINES__<KEY>` | 노드가 다른 컴퓨터의 엔진에서 실행되는 라이브러리입니다. 각 항목은 라이브러리 이름과 해당 엔진의 ID를 짝짓습니다. 예: `{"Griptape Nodes Diffusers Library": "3f2c8e1a-5b7d-4c9e-a0f1-2b3c4d5e6f70"}`. 목록에 없거나 이 엔진 자신의 ID로 지정된 라이브러리는 이 컴퓨터에서 실행됩니다. 라이브러리 이름은 대소문자를 구분하고 환경 변수 이름은 소문자로 변환되므로, 환경 변수가 아니라 설정 파일에서 지정하세요. 가이드 다른 컴퓨터에서 노드 실행하기 (Running Nodes on Another Computer)를 참조하세요. |
+| `distributed_execution.release.which` | `none`, `others`, `all` 중 하나 | `"others"` | `GTN_CONFIG_DISTRIBUTED_EXECUTION__RELEASE__WHICH` | 다른 엔진을 위해 노드를 실행하는 엔진에서, 한 엔진의 실행에서 다른 엔진의 실행으로 넘어갈 때 어느 워커를 해제할지 정합니다. `none`은 아무것도 해제하지 않으며 하나의 파이프라인 전용 엔진에 적합합니다. `others`는 들어오는 실행의 엔진을 제외한 모든 엔진의 워커를 해제하므로 해당 엔진의 모델은 로드된 상태로 유지됩니다. `all`은 들어오는 실행의 워커도 해제합니다. |
+| `distributed_execution.release.how` | `drop_cache`, `recycle` 중 하나 | `"drop_cache"` | `GTN_CONFIG_DISTRIBUTED_EXECUTION__RELEASE__HOW` | 워커를 해제하는 방법입니다. `drop_cache`는 각 워커가 실행 사이에 라이브러리가 유지하는 항목(예: 로드된 모델)을 버리게 하며, 같은 실행의 이후 노드가 아직 필요로 하는 값은 유지합니다. `recycle`은 워커를 중지하며, 해당 워커의 노드가 다음에 실행될 때 다시 시작됩니다. 모든 것을 확실히 해제하는 유일한 방법입니다. |
+| `distributed_execution.max_workers` | integer | `null` | `GTN_CONFIG_DISTRIBUTED_EXECUTION__MAX_WORKERS` | 다른 엔진을 위해 노드를 실행하는 엔진에서, 그들을 위해 동시에 실행하는 최대 워커 수입니다. 한도를 넘는 시작 요청은 거부되고, 그 워커가 필요했던 노드는 이유를 알리며 실패합니다. 해당 라이브러리의 다음 노드가 다시 요청합니다. 비워 두면(기본값) 제한이 없습니다. |
 
 ## 로깅 (Logging) {: #logging }
 
@@ -57,7 +81,7 @@
 | --- | --- | --- | --- | --- |
 | `storage_backend` | `local`, `gtc` 중 하나 | `"local"` | `GTN_CONFIG_STORAGE_BACKEND` | 워크플로우 데이터 및 생성된 에셋을 유지하는 데 사용되는 백엔드입니다. 'local'은 워크스페이스 아래 로컬 파일 시스템에 파일을 저장하고 'gtc'는 Griptape Cloud 스토리지를 사용합니다. |
 | `auto_inject_workflow_metadata` | boolean | `true` | `GTN_CONFIG_AUTO_INJECT_WORKFLOW_METADATA` | 지원되는 형식의 저장 파일에 워크플로우 메타데이터를 자동으로 주입할지 여부 |
-| `thread_storage_backend` | `"local"` (상수) | `"local"` | `GTN_CONFIG_THREAD_STORAGE_BACKEND` | 대화 스레드의 스토리지 백엔드입니다. 'local'(파일 시스템)만 지원됩니다. |
+| `thread_storage_backend` | `"local"` (상수) | `"local"` | `GTN_CONFIG_THREAD_STORAGE_BACKEND` | 대화 스레드의 스토리지 백엔드입니다. 'local'(파일 시스템)만 지원됩니다. Griptape Cloud 지원은 Pydantic AI 마이그레이션에서 제거되었습니다. |
 
 ## 시스템 요구사항 (System Requirements) {: #system-requirements }
 
@@ -67,7 +91,7 @@
 | --- | --- | --- | --- | --- |
 | `minimum_disk_space_gb_libraries` | number | `10.0` | `GTN_CONFIG_MINIMUM_DISK_SPACE_GB_LIBRARIES` | 라이브러리 설치 및 가상 환경 작업에 필요한 최소 디스크 공간(GB) |
 | `minimum_disk_space_gb_workflows` | number | `1.0` | `GTN_CONFIG_MINIMUM_DISK_SPACE_GB_WORKFLOWS` | 워크플로우 저장에 필요한 최소 디스크 공간(GB) |
-| `discovery_max_depth` | integer | `5` | `GTN_CONFIG_DISCOVERY_MAX_DEPTH` | 등록된 항목이 파일을 재귀적으로 검색하기 위해 디렉토리를 가리킬 때 엔진이 탐색하는 최대 디렉토리 깊이입니다. 0은 최상위 디렉토리만 검색하며 중첩된 레벨마다 1씩 증가합니다. |
+| `discovery_max_depth` | integer | `5` | `GTN_CONFIG_DISCOVERY_MAX_DEPTH` | 등록된 항목이 파일을 재귀적으로 검색하기 위해 디렉토리를 가리킬 때 엔진이 탐색하는 최대 디렉토리 깊이입니다(예: `projects_to_register` 아래의 프로젝트 파일). 시작 시점의 검색이 병적으로 깊은 트리나 심볼릭 링크 루프에 걸리지 않도록 제한합니다. 0은 최상위 디렉토리만 검색하며 중첩된 레벨마다 1씩 증가합니다. |
 
 ## MCP 서버 (MCP Servers) {: #mcp-servers }
 
@@ -83,7 +107,7 @@ Model Context Protocol 서버 구성
 
 | 설정 | 유형 | 기본값 | 환경 변수 | 설명 |
 | --- | --- | --- | --- | --- |
-| `static_server_base_url` | string | `null` | `GTN_CONFIG_STATIC_SERVER_BASE_URL` | 정적 서버의 기본 URL입니다. 설정하지 않으면 서버의 호스트/포트에서 파생됩니다. 터널(ngrok, cloudflare) 또는 역방향 프록시 뒤에 서버를 배치할 때 파생된 URL을 재정의하기 위해 설정합니다. |
+| `static_server_base_url` | string | `null` | `GTN_CONFIG_STATIC_SERVER_BASE_URL` | 정적 서버의 기본 URL입니다. 설정하지 않으면 서버의 호스트/포트에서 파생됩니다(구성된 포트를 사용할 수 없을 때 OS가 할당한 포트 포함). 터널(ngrok, cloudflare) 또는 역방향 프록시 뒤에 서버를 배치할 때 파생된 URL을 재정의하기 위해 설정합니다. |
 
 ## 아티팩트 (Artifacts) {: #artifacts }
 
@@ -92,15 +116,6 @@ Model Context Protocol 서버 구성
 | 설정 | 유형 | 기본값 | 환경 변수 | 설명 |
 | --- | --- | --- | --- | --- |
 | `artifacts` | object | `{}` | `GTN_CONFIG_ARTIFACTS__<KEY>` | 이미지 및 기타 미디어 파일에 대한 미리보기가 생성되는 방식을 제어합니다. |
-
-## 프로젝트 (Projects) {: #projects }
-
-프로젝트 템플릿 구성 및 등록
-
-| 설정 | 유형 | 기본값 | 환경 변수 | 설명 |
-| --- | --- | --- | --- | --- |
-| `project_file` | string | `null` | `GTN_CONFIG_PROJECT_FILE` | 엔진 시작 시 처음에 로드할 프로젝트 파일(`griptape-nodes-project.yml`)의 경로입니다. 설정된 경우 기본 위치인 `<workspace_directory>/griptape-nodes-project.yml`을 재정의합니다. 경로가 존재하지 않으면 워크스페이스 기본값으로 대체됩니다. 특수 값 `<system-defaults>`는 엔진이 워크스페이스 기본값 대체를 하지 않고 의도적으로 시스템 기본값을 사용함을 뜻합니다(워크스페이스의 `griptape-nodes-project.yml`이 자동 검색되지 않습니다). 엔진이 의도적으로 시스템 기본값을 사용하는 경우 이 값을 저장합니다. |
-| `project_workspaces` | object | `{}` | `GTN_CONFIG_PROJECT_WORKSPACES__<KEY>` | 프로젝트 식별자를 워크스페이스 디렉토리 재정의에 매핑합니다. 키는 프로젝트 ID 또는 프로젝트 파일 경로일 수 있습니다. 먼저 로드된 프로젝트 ID와 비교하고, 일치하는 항목이 없으면 프로젝트 파일 경로로 간주합니다. 프로젝트가 로드될 때 키와 일치하면 프로젝트 인접 설정이나 자동 기본값 대신 해당 값을 워크스페이스 디렉토리로 사용합니다. |
 
 ## 에이전트 (Agent) {: #agent }
 

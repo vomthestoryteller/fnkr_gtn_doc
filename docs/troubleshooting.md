@@ -94,8 +94,10 @@ Stop the other engine (or change this driver's port) and try again.
 추가 엔진마다 **고유한 ID와 고유한 포트**를 부여하세요:
 
 ```bash
-GTN_ENGINE_ID=second-engine STATIC_SERVER_PORT=9000 GTN_MCP_SERVER_PORT=9928 gtn engine
+GTN_ENGINE_ID=second-engine GTN_CONFIG_TRANSPORTS__WEBSOCKET_DIRECT__PORT=18126 STATIC_SERVER_PORT=9000 GTN_MCP_SERVER_PORT=9928 gtn engine
 ```
+
+모든 포트는 다른 엔진의 포트와 달라야 합니다. 다른 전송 계층 설정은 [전송 계층 (Transports)](guides/transports.md#settings)을 참조하세요.
 
 여러 엔진을 실행할 의도가 없었다면 [미디어 섹션](#images-or-videos-arent-showing-in-the-editor)의 단계에 따라 불필요한 엔진을 찾아 종료하세요.
 
@@ -196,7 +198,7 @@ Attempted to create a Flow with a parent 'None', but no parent with that name co
 
 1. 일반적으로 무시하고 작업을 계속 진행할 수 있습니다.
 1. 문제가 지속되면 엔진을 다시 시작하면 해결됩니다.
-1. 재현이 가능한 경우 발생 정황과 함께 [버그를 등록](https://github.com/griptape-ai/griptape-nodes/issues/new?template=bug_report.yml&title=Attempted%20to%20create%20flow%20with%20a%20parent%20%27None%27)해 주시면 감사하겠습니다.
+1. 재현이 가능한 경우 발생 정황과 함께 [버그를 등록](https://github.com/griptape-ai/griptape-nodes-engine/issues/new?template=bug_report.yml&title=Attempted%20to%20create%20flow%20with%20a%20parent%20%27None%27)해 주시면 감사하겠습니다.
 
 ## "ssl.SSLCertVerificationError" / 엔진이 실행되지 않음
 

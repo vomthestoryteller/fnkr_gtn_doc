@@ -109,6 +109,7 @@ bar_type으로 "Pluge"를 선택했을 때만 표시되는 파라미터입니다
 - **실시간 미리보기**: bar_type, width, height 또는 PLUGE 파라미터를 변경하면 이미지가 실시간으로 재생성됩니다.
 - **SMPTE 표준**: SMPTE 75% Bars 및 SMPTE Bars는 SDTV용 SMPTE ECR 1-1978 표준에 따라 75% 강도 레벨을 사용합니다.
 - **IRE 단위**: PLUGE 패턴은 정밀한 블랙 레벨 캘리브레이션을 위해 IRE(Institute of Radio Engineers) 단위를 사용합니다.
+- **실시간 업데이트**: 파라미터를 변경하면 컬러 바가 즉시 다시 생성됩니다.
 - **무손실 PNG 포맷**: 생성된 모든 이미지는 무손실 품질을 유지하기 위해 PNG 파일로 저장됩니다.
 
 ## 주요 활용 사례

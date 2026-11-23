@@ -39,9 +39,11 @@
 
 그룹 설정의 **Execution Mode**를 통해 반복을 **한 번에 하나씩(one at a time)** 실행할지 **동시에 모두(all at once)** 실행할지 선택할 수 있습니다. 순차(sequential) 모드에서만 **Skip to Next Iteration** 및 **Break Out of Loop** 제어 입력을 지원합니다. 모든 반복이 이미 동시에 실행 중인 상태에서는 건너뛸 "다음 반복"이 없으므로, 일괄 모드로 전환하면 이 입력들이 자동으로 숨겨집니다. 설정의 **Testing Mode** 토글을 사용하면 루프 본문을 배선하는 동안 전체 리스트 대신 선택한 단일 인덱스만 실행해 볼 수 있습니다.
 
+그룹 설정의 **Flatten Results**는 반복이 **results**에 리스트를 추가할 때의 동작을 바꿉니다. 기본값인 꺼짐 상태에서는 **results**가 반복마다 하나씩의 리스트로 이루어진 리스트의 리스트가 됩니다. 이를 켜면 각 리스트의 항목이 순서대로 **results**에 바로 들어가 하나의 평탄한 리스트가 됩니다. **Flatten Depth**는 몇 단계의 중첩을 평탄화할지 지정합니다. 기본값 0은 모든 단계를 평탄화합니다. 텍스트와 딕셔너리는 분해되지 않고 하나의 항목으로 유지됩니다.
+
 ### For Loop Group {: #for-loop-group }
 
-ForEach와 구조는 동일하지만 리스트 대신 숫자 범위를 반복합니다(**start**, **end**, **step**, 그리고 범위에 끝값을 포함할지 제어하는 **Include end value** 토글). ForEach와 동일한 **Execution Mode**, **results**, **skip**, **break** 메커니즘을 공유합니다.
+ForEach와 구조는 동일하지만 리스트 대신 숫자 범위를 반복합니다(**start**, **end**, **step**, 그리고 범위에 끝값을 포함할지 제어하는 **Include end value** 토글). ForEach와 동일한 **Execution Mode**, **results**, **skip**, **break**, **Flatten Results** 메커니즘을 공유합니다.
 
 ### Retry Group {: #retry-group }
 

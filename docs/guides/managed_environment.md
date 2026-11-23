@@ -75,7 +75,7 @@ export GTN_CONFIG_LIBRARY__SANDBOX_ENABLED=true
 
 ### `worker.command_prefix`
 
-자체 워커 프로세스에서 실행되는 라이브러리는 엔진 자체의 Python 인터프리터를 전체 경로로 지정하여 시작됩니다. 예: `/path/to/python -m griptape_nodes_app engine --library-name "Foo Library" ...`. `worker.command_prefix`는 이 명령 앞에 놓이는 단어 목록입니다. 따라서 도구가 먼저 환경을 준비한 다음 그 안에서 워커를 실행할 수 있습니다:
+자체 워커 프로세스에서 실행되는 라이브러리는 엔진 자체의 Python 인터프리터를 전체 경로로 지정하여 시작됩니다. 예: `/path/to/python -m griptape_nodes.worker --library-name "Foo Library"`. `worker.command_prefix`는 이 명령 앞에 놓이는 단어 목록입니다. 따라서 도구가 먼저 환경을 준비한 다음 그 안에서 워커를 실행할 수 있습니다. 이 환경에는 엔진 자체 버전의 `griptape-nodes-engine` 패키지와 라이브러리의 의존성만 있으면 됩니다. Griptape Nodes 앱은 필요하지 않습니다:
 
 ```bash
 export GTN_CONFIG_WORKER__COMMAND_PREFIX='["env-tool", "run", "engine=={engine_version}", "python-{python_version}", "{library_request}", "--"]'
@@ -109,9 +109,17 @@ export GTN_LIBRARY_WORKER_REQUESTS="Foo Library=lib_foo==1.4.2:Bar Library=lib_b
 
 접두사가 설정되어 있지만 사용할 수 없는 경우(예: JSON 단어 목록이 아닌 `GTN_CONFIG_WORKER__COMMAND_PREFIX`)에는 엔진 로그에 이유가 보고됩니다. `library.provisioned_by`가 `environment`로 설정되어 있으면, 접두사 없이 시작하지 않고 모든 워커를 이 이유와 함께 거부합니다.
 
-워커는 엔진이 시작될 때의 환경 변수를 그대로 받으며, 엔진이 이름으로 설정하는 몇 가지 변수(`GTN_ENGINE_ID`, `GTN_ORCHESTRATOR_ENGINE_ID`, `PYTHONUNBUFFERED`, 정적 파일 서버 주소)가 추가됩니다. 엔진은 다른 변수를 복사하지 않으며, 도구의 변수도 바꾸지 않습니다. 따라서 워커의 환경에 무엇이 들어가는지는 도구가 결정합니다.
+워커는 엔진이 시작될 때의 환경 변수를 그대로 받으며, 엔진이 이름으로 설정하는 몇 가지 변수(`PYTHONUNBUFFERED`, 정적 파일 서버 주소, 엔진에 연결하는 데 사용하는 두 개의 `GTN_WORKER_CHANNEL_` 변수)가 추가됩니다. `GRIPTAPE_NODES_LICENSE`와 `GT_CLOUD_API_KEY`는 제외됩니다. 워커는 모든 시크릿을 엔진에 요청합니다. 엔진은 다른 변수를 복사하지 않으며, 도구의 변수도 바꾸지 않습니다. 따라서 워커의 환경에 무엇이 들어가는지는 도구가 결정합니다.
 
 Windows 머신에서 이 접두사를 사용한다면 인수에 따옴표를 넣지 마세요. 일부 Windows 셸은 인수 안의 큰따옴표를 제거합니다.
+
+## 엔진을 가리지 않고 가져오기 폴더 추가하기 (Adding import folders without shadowing the engine) {: #adding-import-folders-without-shadowing-the-engine }
+
+Python은 `PYTHONPATH` 폴더를 엔진 자체 패키지보다 먼저 검색하므로, `pydantic`처럼 엔진이 사용하는 패키지의 다른 사본이 있으면 엔진이 시작되지 않을 수 있습니다. 이런 위험 없이 노드에서 모듈을 가져올 수 있게 하려면, 해당 폴더를 대신 `GTN_APPEND_PYTHONPATH`에 나열하세요. 엔진은 이 폴더들을 엔진 자체 패키지와 각 라이브러리의 패키지 뒤, 검색 경로의 끝에 추가합니다. 폴더는 시스템이 `PATH` 항목을 구분하는 방식으로 구분하세요:
+
+```bash
+export GTN_APPEND_PYTHONPATH="/opt/pipeline/python:/opt/tools/python"
+```
 
 ## 예제 런처 (Example launcher) {: #example-launcher }
 

@@ -16,7 +16,7 @@ File Manager 도구는 에이전트가 작업 공간(Workspace) 디렉터리 내
 
 ### 기본 설정
 
-1. 워크플로에 File Manager 도구를 추가합니다.
+1. 워크플로우에 File Manager 도구를 추가합니다.
 1. 출력을 파일 작업 기능이 필요한 노드(예: Agent)에 연결합니다.
 
 ### 출력 (Outputs) {: #outputs }
@@ -27,7 +27,7 @@ File Manager 도구는 에이전트가 작업 공간(Workspace) 디렉터리 내
 
 파일을 관리할 수 있는 에이전트를 생성하려는 경우:
 
-1. 워크플로에 File Manager 도구를 추가합니다.
+1. 워크플로우에 File Manager 도구를 추가합니다.
 1. "tool" 출력을 Agent의 "tools" 입력에 연결합니다.
 1. 이제 해당 에이전트는 대화 중 필요할 때 파일 작업을 수행할 수 있습니다.
 

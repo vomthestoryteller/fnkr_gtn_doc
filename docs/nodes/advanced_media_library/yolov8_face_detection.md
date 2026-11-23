@@ -29,7 +29,7 @@ YOLOv8 Face Detection은 🤗 Hugging Face의 YOLOv8(You Only Look Once version 
 
 1. **노드 추가**:
 
-    - 워크플로에 "YOLOv8 Face Detection" 노드를 추가합니다.
+    - 워크플로우에 "YOLOv8 Face Detection" 노드를 추가합니다.
     - 노드는 처음 사용할 때 자동으로 모델을 다운로드합니다(Hugging Face 액세스 필요).
 
 1. **입력 연결**:
@@ -108,7 +108,7 @@ YOLOv8 Face Detection은 🤗 Hugging Face의 YOLOv8(You Only Look Once version 
 
 바운딩 박스 좌표는 입력 이미지 크기에 상대적인 픽셀 단위이며, 원점 (0,0)은 좌상단 모서리입니다.
 
-### 예시 워크플로 (Example Workflows) {: #example-workflows }
+### 예시 워크플로우 (Example Workflows) {: #example-workflows }
 
 #### 기본 얼굴 탐지
 

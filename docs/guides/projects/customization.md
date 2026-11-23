@@ -66,7 +66,7 @@ situations:
 
 ## 기존 시츄에이션 수정
 
-파일 이름에 항상 워크플로 이름을 포함하도록 `save_node_output`을 변경합니다:
+파일 이름에 항상 워크플로우 이름을 포함하도록 `save_node_output`을 변경합니다:
 
 ```yaml
 project_template_schema_version: "0.1.0"

@@ -15,7 +15,7 @@ GriptapeCloudPrompt 노드는 Griptape Cloud의 AI 서비스에 대한 연결을
 
 ### 기본 설정
 
-1. 워크플로에 GriptapeCloudPrompt 노드를 추가합니다.
+1. 워크플로우에 GriptapeCloudPrompt 노드를 추가합니다.
 1. driver 출력을 AI 모델을 사용해야 하는 노드(예: Agent)에 연결합니다.
 
 ### 파라미터 (Parameters) {: #parameters }
@@ -36,7 +36,7 @@ GriptapeCloudPrompt 노드는 Griptape Cloud의 AI 서비스에 대한 연결을
 
 Griptape Cloud를 통해 GPT-4o를 사용하는 에이전트를 생성하려는 경우:
 
-1. 워크플로에 GriptapeCloudPrompt를 추가합니다.
+1. 워크플로우에 GriptapeCloudPrompt를 추가합니다.
 1. "model"을 "gpt-4o"로 설정합니다.
 1. "driver" 출력을 Agent의 "prompt_driver" 입력에 연결합니다.
 1. 이제 해당 에이전트는 사용자의 맞춤 설정을 적용하여 Griptape Cloud를 사용합니다.

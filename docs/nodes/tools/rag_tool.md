@@ -2,7 +2,7 @@
 
 ## 어떤 노드인가요?
 
-InfoRetriever는 워크플로에 검색 증강 생성(Retrieval Augmented Generation, RAG) 기능을 제공합니다. AI 응답을 향상시키기 위해 관련 정보를 찾아 활용할 수 있는 똑똑한 연구원과 같다고 생각할 수 있습니다.
+InfoRetriever는 워크플로우에 검색 증강 생성(Retrieval Augmented Generation, RAG) 기능을 제공합니다. AI 응답을 향상시키기 위해 관련 정보를 찾아 활용할 수 있는 똑똑한 연구원과 같다고 생각할 수 있습니다.
 
 ## 언제 사용하나요?
 
@@ -17,7 +17,7 @@ InfoRetriever는 워크플로에 검색 증강 생성(Retrieval Augmented Genera
 
 ### 기본 설정
 
-1. 워크플로에 InfoRetriever를 추가합니다.
+1. 워크플로우에 InfoRetriever를 추가합니다.
 1. 출력을 RAG 기능이 필요한 노드(예: Agent)에 연결합니다.
 
 ### 파라미터 (Parameters) {: #parameters }
@@ -35,7 +35,7 @@ InfoRetriever는 워크플로에 검색 증강 생성(Retrieval Augmented Genera
 
 회사 문서를 활용하여 질문에 답변할 수 있는 에이전트를 생성하려는 경우:
 
-1. 워크플로에 InfoRetriever를 추가합니다.
+1. 워크플로우에 InfoRetriever를 추가합니다.
 1. 문서가 포함된 벡터 저장소(Vector Store)를 "rag_engine" 입력에 연결합니다.
 1. "tool" 출력을 Agent의 "tools" 입력에 연결합니다.
 1. 이제 해당 에이전트는 질문에 답변할 때 회사 문서에서 특정 정보를 검색하고 참조할 수 있습니다.

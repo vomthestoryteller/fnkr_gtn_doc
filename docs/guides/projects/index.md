@@ -11,7 +11,7 @@ Griptape Nodes에서 작업할 때 프로젝트 시스템은 파일이 어떻게
 ```
 workspace/                         ← 작업 공간(workspace) 디렉터리 (루트)
   griptape-nodes-project.yml       ← 선택 사항: 사용자 정의 설정
-  my_workflow/                     ← 워크플로 디렉터리
+  my_workflow/                     ← 워크플로우 디렉터리
     inputs/                        ← 기본 inputs 디렉터리
     outputs/                       ← 기본 outputs 디렉터리
     temp/                          ← 기본 temp 디렉터리

@@ -10,13 +10,13 @@ GrokImage 노드는 Grok의 이미지 생성 서비스(DALL-E)에 대한 연결�
 
 - Grok의 DALL-E 모델을 사용하여 이미지를 생성하고자 할 때
 - 텍스트 설명으로부터 시각적 콘텐츠를 생성할 때
-- 이미지 생성 기능을 워크플로에 연결하고자 할 때
+- 이미지 생성 기능을 워크플로우에 연결하고자 할 때
 
 ## 사용 방법
 
 ### 기본 설정
 
-1. 워크플로에 GrokImage 노드를 추가합니다.
+1. 워크플로우에 GrokImage 노드를 추가합니다.
 1. driver 출력을 이미지를 생성할 수 있는 노드(예: GenerateImage)에 연결합니다.
 
 ### 파라미터 (Parameters) {: #parameters }
@@ -31,7 +31,7 @@ GrokImage 노드는 Grok의 이미지 생성 서비스(DALL-E)에 대한 연결�
 
 Grok을 사용하여 이미지를 생성하려는 경우:
 
-1. 워크플로에 GrokImage 노드를 추가합니다.
+1. 워크플로우에 GrokImage 노드를 추가합니다.
 1. 사용 가능한 설정을 구성합니다.
 1. "image_model_config" 출력을 GenerateImage의 "image_model_config" 입력에 연결합니다.
 

@@ -121,6 +121,8 @@ Enter 키를 누르면 기본값(`<현재_작업_디렉토리>/GriptapeNodes`, �
 
 <!-- screenshot: the editor after the engine connects, showing Create from scratch and the sample workflows -->
 
+내 컴퓨터에서 에디터를 직접 로드하려면 [에디터를 로컬에서 실행하기](guides/local_editor.md)를 참조하세요.
+
 ## 라이선스로 활성화 {: #activating-with-a-license }
 
 조직에서는 개별 Griptape 계정 대신 라이선스 키를 기반으로 Griptape Nodes를 운영할 수 있습니다. 조직 관리자로부터 라이선스 키를 전달받은 경우 별도의 회원가입이 필요하지 않습니다:

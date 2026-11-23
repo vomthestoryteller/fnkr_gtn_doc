@@ -1,6 +1,6 @@
 # Admin Dashboard (관리자 대시보드) {: #admin-dashboard }
 
-Admin Dashboard는 Griptape Nodes 에디터에 내장된 관리 인터페이스입니다. 조직 소유자는 이를 사용하여 라이선스 키를 발급 및 관리하고, 사용자를 액세스 그룹으로 구성하며, 권한 템플릿(로드할 수 있는 라이브러리와 노드, 호출할 수 있는 모델, 열 수 있는 프로젝트)을 통해 각 사용자가 수행할 수 있는 작업을 정밀하게 제어합니다.
+Admin Dashboard는 Griptape Nodes 에디터에 내장된 관리 인터페이스입니다. 조직 소유자는 이를 사용하여 라이선스 키를 발급 및 관리하고, 사용자를 액세스 그룹으로 구성하며, 권한 템플릿(로드할 수 있는 라이브러리와 노드, 호출할 수 있는 모델, 열 수 있는 프로젝트)을 통해 각 사용자가 수행할 수 있는 작업을 정밀하게 제어합니다. 또한 플랜에 따라 크레딧 예산을 설정하고 크레딧이 어디에 사용되는지 감사(audit)할 수 있습니다.
 
 ## 이용 대상 {: #who-can-use-it }
 
@@ -25,7 +25,7 @@ Admin Dashboard는 **소유한 조직**을 관리하며 Griptape Cloud와 통신
 대시보드 구성:
 
 - **상단 표시줄**: **Back to Editor** 링크, 활성 조직(또는 조직 전환기), 로그인한 사용자 정보.
-- **사이드바**: 세 가지 섹션(**License Keys**, **Access Groups**, **Permission Editor**).
+- **사이드바**: **License Keys**, **Access Groups**, **Permission Editor** 섹션과, 조직의 플랜에 포함된 경우 **Spend & Budgets** 및 **Usage Audit** 섹션.
 - **Dashboard Settings 메뉴**: 온보딩 가이드 및 문서 링크가 포함된 사이드바 하단 고정 메뉴.
 
 ### 시작 안내 대화상자 {: #the-welcome-dialog }
@@ -118,6 +118,162 @@ Admin Dashboard는 **소유한 조직**을 관리하며 Griptape Cloud와 통신
 - **Permissions**: 그룹에 할당된 권한 템플릿(자체 템플릿 및 Managed 배지가 붙은 Griptape 관리형 템플릿 포함)의 인라인 다중 선택기.
 
 **+ Add New Access Group**으로 그룹을 생성하며 이름을 지정하고 선택적으로 초기 라이선스 키와 권한 템플릿을 연결합니다. 각 행에서 그룹을 편집하거나 삭제할 수 있으며 그룹을 삭제해도 소속 라이선스 키는 삭제되지 않습니다.
+
+## 지출 및 예산 (Spend & Budgets) {: #spend-budgets }
+
+!!! note "이용 가능한 플랜"
+
+    **Spend & Budgets**는 Enterprise 플랜에 포함됩니다. 다른 플랜에서는 사이드바에 표시되지 않습니다.
+
+**Spend & Budgets**에서는 조직이 AI 모델에 사용하는 크레딧의 한도를 설정합니다. 예산(budget)은 쇼, 시퀀스, 아티스트의 라이선스 키, 부서 등 조직의 한 부분에 대해 월 단위 등의 기간 동안 적용하는 크레딧 한도입니다.
+
+Griptape Cloud는 모델이 실행되기 **전에** 해당 호출을 포괄하는 예산을 확인합니다. 호출이 **Hard Limit** 예산의 한도를 초과하게 되면 호출은 거부되고 요금이 청구되지 않으며 해당 노드에서 실행이 중지됩니다. 아티스트는 어느 예산이 실행을 중지시켰는지 확인할 수 있습니다. [예산이 아티스트의 작업을 중지시킬 때 표시되는 내용](#what-artists-see-when-a-budget-stops-them)을 참조하세요.
+
+### 개요 {: #the-overview }
+
+![Spend & Budgets 개요 카드](../assets/img/enterprise/admin_dashboard-spend_overview.png)
+
+| 카드                             | 표시 내용                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Org Balance**                  | 조직이 사용할 수 있는 남은 크레딧.                                                                                                                                                                                                                                                                                                         |
+| **Monthly Limits**               | 조직의 월간 상한([조직 전체 상한](#organization-wide-caps) 참조)과 이것이 잔액 이내인지 여부. 그 아래에는 프로젝트, 액세스 그룹, 라이선스 키, Fallback Budget의 월간 한도가 각각 따로 합산되어 표시됩니다. 합계가 상한보다 높으면 **above cap**으로 표시되는데, 상한이 먼저 지출을 중지시키기 때문입니다. 해당 종류에 월간 한도가 생긴 후에만 그 줄이 나타납니다. |
+| **Budgets Past Alert Threshold** | 자체 알림 임계값은 넘었지만 아직 한도에는 도달하지 않은 예산의 수. 화살표를 클릭하면 목록이 표시됩니다.                                                                                                                                                                                                                                      |
+| **Budget Exhausted**             | 한도에 도달한 예산의 수. 화살표를 클릭하면 목록이 표시됩니다.                                                                                                                                                                                                                                                                              |
+| **Purchase History**             | 조직의 가장 최근 크레딧 구매와 구매 시점.                                                                                                                                                                                                                                                                                                  |
+
+**Monthly Limits**는 월간 예산만 집계하는데, 잔액이 월 단위로 소비되기 때문입니다. 하나의 호출이 해당 프로젝트, 라이선스 키, 액세스 그룹에 동시에 집계되므로 이들을 합산하면 같은 호출이 여러 번 계산됩니다. 그래서 네 가지 합계를 분리하여 표시합니다. 프로젝트 합계에는 최상위 프로젝트만 포함되는데, 하위 프로젝트의 지출은 이미 상위 프로젝트에 포함되어 있기 때문입니다.
+
+### 예산 테이블 {: #the-budget-table }
+
+![조직 섹션에 조직 전체 상한과 Fallback Budget이 프로젝트 위에 표시된 Spend & Budgets 페이지](../assets/img/enterprise/admin_dashboard-spend_budgets.png)
+
+예산은 **Organization**, **Projects**, **License Keys**, **Access Groups**의 네 섹션으로 그룹화됩니다. 각 행은 다음을 표시합니다:
+
+- **Scope**: 예산의 이름. 하위 프로젝트의 예산은 상위 프로젝트 아래에 중첩되어 표시됩니다.
+- **Spent**: 막대, 한도 대비 사용 비율, 현재 기간에 지출한 금액. 지출이 예산의 알림 임계값을 넘으면 종 아이콘이 나타납니다([알림 임계값](#alert-thresholds) 참조). 하위 프로젝트의 지출은 상위 프로젝트에 포함됩니다.
+- **Limit**: 해당 기간에 지출할 수 있는 최대 금액.
+- **Enforcement**: **Hard Limit** 또는 **Soft Limit**(아래 참조).
+- **Period**: 지출이 다시 시작되는 주기.
+- **Resets In**: 기간이 끝나고 지출이 0으로 돌아갈 때까지 남은 시간.
+
+테이블 위의 칩으로 섹션별, 상태별(**Past alert threshold**, **Reached 100%**, **Hard Limit**, **Soft Limit**), 또는 **Favourites**나 **Frozen** 예산별로 필터링할 수 있습니다. **Total Spent**는 조직이 지출한 총액입니다. 하나의 호출이 프로젝트, 라이선스 키, 액세스 그룹에 동시에 집계되므로 행을 합산하지 않고 크레딧 내역에서 가져옵니다. 크레딧 내역에서 가져오기 때문에 행에는 포함되는 사용자 자체 제공자 키(own provider keys)로 수행한 호출은 제외됩니다([예산에 집계되는 항목](#what-counts-toward-a-budget) 참조). 검색 상자는 이름, 금액, 기간과 일치하며 `over 80%` 같은 검색어도 이해합니다.
+
+예산을 편집, 즐겨찾기, 동결 또는 삭제하려면 해당 행 위에 마우스를 올리고 **⋮**를 클릭합니다.
+
+### 예산이 포괄할 수 있는 대상 {: #what-a-budget-can-cover }
+
+예산을 생성할 때 **Scope Type**을 선택합니다:
+
+- **Organization**: 프로젝트, 키, 그룹과 관계없이 조직이 지출하는 모든 것. [조직 전체 상한](#organization-wide-caps)을 참조하세요.
+- **Projects**: 프로젝트와 그 아래의 모든 것. 먼저 엔진을 선택하면 해당 프로젝트가 나열되며 어느 깊이의 프로젝트든 선택할 수 있습니다. 쇼에 대한 예산은 그 안의 모든 시퀀스와 샷을 포괄하며, 그 안의 시퀀스에 대해 별도의 예산을 추가할 수도 있습니다. 이 예산은 테이블에서 쇼 아래에 중첩됩니다.
+- **License Keys**: 작업 중인 프로젝트와 관계없이 하나의 라이선스 키가 지출하는 모든 것.
+- **Access Groups**: 액세스 그룹에 속한 라이선스 키가 지출하는 모든 것. 두 그룹에 속한 키는 양쪽에 모두 집계되므로 **Access Groups** 섹션에는 합계가 표시되지 않습니다.
+
+하나의 호출은 보통 둘 이상의 예산에 해당합니다. 예를 들어 시퀀스, 쇼, 아티스트의 키, 아티스트의 부서가 모두 해당될 수 있습니다. **해당 호출을 포괄하는 모든 Hard Limit 예산에 호출을 위한 여유가 있어야** 하므로 가장 빠듯한 예산이 결정합니다.
+
+### Organization 섹션 {: #the-organization-section }
+
+**Organization** 섹션은 테이블 맨 위, **Projects** 위에 있습니다. 조직 전체 상한과 Fallback Budget이 여기에 있습니다.
+
+#### 조직 전체 상한 (Organization-wide caps) {: #organization-wide-caps }
+
+조직 전체 상한은 프로젝트, 키, 그룹과 관계없이 조직이 지출하는 모든 것을 제한합니다. **+ Create Budget**과 **Organization** 스코프 유형으로 생성하거나, 상한이 없을 때 Organization 섹션의 **Add organization budget**으로 생성합니다. 기간마다 하나씩 설정할 수 있으므로 일간 상한을 월간 상한과 함께 운영할 수 있습니다. 월간 상한은 **Monthly Limits** 카드에 표시되는 수치입니다. 상한은 [Fallback Budget](#the-fallback-budget)을 대체하지 않습니다. 프로젝트 예산에 속하지 않는 지출은 양쪽에 모두 집계됩니다.
+
+#### Fallback Budget {: #the-fallback-budget }
+
+모든 조직에는 Organization 섹션의 마지막에 표시되는 **Fallback Budget**이 있습니다. Griptape Cloud는 누군가 조직의 예산을 처음 열 때(예: Spend & Budgets) 이를 생성하며, 그전까지는 프로젝트 예산 밖의 지출을 제한하는 것이 없습니다. 이 예산은 어떤 프로젝트 예산에도 속하지 않는 지출을 제한하며, 프로젝트 정보가 없거나 Griptape Cloud가 읽을 수 없는 프로젝트 세부 정보가 있는 호출도 포함합니다. **Hard Limit**이므로 해당 지출이 기간 내 한도에 도달하면 한도를 올리거나 기간이 초기화될 때까지 그러한 호출이 중지됩니다. 새 조직의 Fallback Budget은 월 $100로 시작합니다. 이미 한도를 설정했다면 그 한도가 유지됩니다. 한도와 기간을 변경하거나, **Soft Limit**으로 전환하거나, 동결할 수 있지만 삭제할 수는 없습니다.
+
+다른 예산은 이 지출을 Fallback Budget에서 덜어주지 않습니다. 프로젝트가 없는 호출이나 자체 예산이 없는 프로젝트의 호출은 Fallback Budget과 이를 포괄하는 모든 조직 전체, 라이선스 키, 액세스 그룹 예산에 집계되며, 그중 어느 것이든 호출을 중지시킬 수 있습니다. 따라서 조직이 프로젝트에 예산을 책정하지 않으면 조직 전체 상한에 여유가 있더라도 Fallback Budget이 해당 작업을 제한합니다. 이를 방지하려면 프로젝트에 자체 예산을 부여하거나 Fallback Budget의 한도를 올리세요.
+
+### 예산 생성 {: #creating-a-budget }
+
+**+ Create Budget**을 클릭합니다.
+
+![Comp 액세스 그룹에 대해 월 $7,000 예산을 입력한 Create New Budget 대화상자](../assets/img/enterprise/admin_dashboard-create_budget.png)
+
+- **Scope Type**을 선택한 다음 포괄할 프로젝트, 라이선스 키 또는 액세스 그룹을 선택합니다. **Organization** 예산은 선택할 항목이 없으며 모든 지출을 포괄합니다. 스코프는 나중에 변경할 수 없습니다.
+- **Name**: 예산이 테이블과 아티스트에게 표시되는 중지 메시지에 나타나는 이름. 기본값은 스코프의 이름입니다.
+- **Set Budget Limit**: 기간에 대한 한도(달러 단위).
+- **Freeze Budget Limit**: [예산 동결](#freezing-a-budget)을 참조하세요.
+- **Limit Enforcement**:
+    - **Hard Limit**: 한도를 초과하게 되는 호출은 실행되지 않습니다.
+    - **Soft Limit**: 한도를 넘어도 호출이 계속 실행되며 행에는 한도에 도달했음이 표시됩니다. 누구도 중지시키지 않고 지출을 모니터링할 때 사용합니다.
+- **Period**: **Daily**, **Weekly**, **Monthly**, **Yearly**, **Lifetime**. 기간은 UTC 자정에 달력 기준으로 시작하며 주는 월요일에 시작합니다. Lifetime 예산은 초기화되지 않습니다.
+- **Alert Thresholds**: 한도의 75%에서 100% 사이에서 조직 소유자에게 이메일을 보낼 비율. 100%에서도 이메일이 전송됩니다(아래 참조).
+
+#### 알림 임계값 (Alert Thresholds) {: #alert-thresholds }
+
+예산의 알림 임계값은 **Spent** 열에 표시됩니다. 막대에는 임계값 위치에 표시선이 있으며 지출이 임계값을 넘으면 주황색(amber)으로 바뀌고 비율 옆에 종 아이콘이 나타납니다. 종 아이콘 위에 마우스를 올리면 "Spend has passed this budget's 90% alert threshold."와 같이 임계값을 확인할 수 있습니다. 임계값이 둘 이상인 예산은 가장 낮은 값을 사용합니다. 100%에서는 막대 전체가 빨간색으로 바뀌고 종 아이콘이 사라집니다. **Past alert threshold** 칩과 **Budgets Past Alert Threshold** 카드에는 종 아이콘이 표시된 예산이 나열됩니다.
+
+![알림 임계값을 넘은 예산: 표시선 이후 막대가 주황색으로 바뀌고 종 아이콘이 나타남](../assets/img/enterprise/admin_dashboard-alert_threshold.png)
+
+예산이 임계값을 넘으면 조직 소유자에게 이메일이 전송됩니다. 한도를 낮추는 등 편집으로 인해 이미 임계값을 넘은 상태가 된 예산도 포함됩니다. 또한 모든 예산은 선택한 임계값이나 한도의 Hard/Soft 여부와 관계없이 100%에서 이메일을 보내며, 호출을 거부한 **Hard Limit** 예산은 아직 전송되지 않았다면 100% 이메일을 보냅니다. 같은 시점에 넘은 임계값은 가장 높은 값에 대해 이메일 한 통만 전송되며, 기간 중 나중에 넘은 임계값은 이메일을 한 통 더 보냅니다. 한도를 임계값 위로 다시 올리면 해당 임계값이 초기화되므로 다시 넘으면 새 이메일이 전송됩니다.
+
+!!! note "알림 이메일 수신자"
+
+    알림 이메일은 조직의 소유자, 즉 조직을 생성한 계정에만 전송됩니다. 다른 사람에게 보내거나 예산별로 설정할 수 없습니다.
+
+### 예산 동결 (Freezing a budget) {: #freezing-a-budget }
+
+예산을 동결하면 남은 한도와 관계없이 그 아래의 모든 작업이 즉시 중지됩니다. 쇼를 보류하거나 걷잡을 수 없는 지출을 막을 때 사용합니다. 행의 **⋮** 메뉴에서 **Freeze**를 선택하거나, 예산을 생성 또는 편집할 때 **Freeze Budget Limit**을 선택합니다. 행이 흐리게 표시되고 **Frozen** 배지가 나타납니다. **Unfreeze**를 선택하면 다시 작업이 허용되며 한도와 지출은 변경되지 않습니다.
+
+![Frozen 배지와 함께 흐리게 표시된 동결된 시퀀스 예산](../assets/img/enterprise/admin_dashboard-frozen_budget.png)
+
+### 예산에 집계되는 항목 {: #what-counts-toward-a-budget }
+
+모든 예산은 두 종류의 호출을 집계합니다:
+
+- 조직의 **Griptape 크레딧**으로 결제한 호출.
+- 조직 자체 제공자 API 키를 사용하여 Griptape Cloud를 통과하는 호출.
+
+자체 키를 사용한 호출은 크레딧을 사용한 것과 동일하게 해당 모델에 대한 Griptape의 가격으로 평가되므로, 제공자 자체 청구서가 시사하는 것보다 예산을 더 빠르게 소진합니다. Griptape가 가격을 정하지 않은 모델에 대한 자체 키 호출은 $0으로 집계됩니다. **Hard Limit** 예산이나 동결된 예산은 크레딧 호출을 중지시키는 것과 마찬가지로 자체 키 호출도 중지시킵니다.
+
+Griptape Cloud를 거치지 않고 엔진에서 제공자로 직접 전송되는 호출은 집계되지 않습니다. 예산이 집계하는 대상을 변경하는 설정은 없습니다.
+
+### 예산이 아티스트의 작업을 중지시킬 때 표시되는 내용 {: #what-artists-see-when-a-budget-stops-them }
+
+예산이 호출을 거부하면 노드가 실패하고 실행이 그 지점에서 중지됩니다. 캔버스 상단에 **Run blocked** 표시줄이 나타나 해당 노드와 이를 중지시킨 모든 예산의 이름을 알려줍니다. 예:
+
+> Budget stopped this run. 'Hero Plate Upscale' was blocked by the budget "Storm Approach". Contact your Griptape administrator.
+
+예산이 응답을 중지시킬 때는 에이전트 채팅에도 비슷한 메시지가 표시됩니다. 거부된 호출에는 요금이 청구되지 않습니다. 작업을 계속하려면 예산의 한도를 올리거나, 동결을 해제하거나, 기간이 초기화될 때까지 기다리세요. 아티스트에게 표시되는 내용은 [워크플로우 실행](../guides/editor/running_workflows.md#when-a-budget-stops-a-run)과 [에이전트 가이드](../guides/agent/index.md#when-a-budget-stops-a-reply)를 참조하세요.
+
+## 사용량 감사 (Usage Audit) {: #usage-audit }
+
+!!! note "이용 가능한 플랜"
+
+    **Usage Audit**은 Professional 및 Enterprise 플랜에 포함됩니다. 다른 플랜에서는 사이드바에 표시되지 않습니다.
+
+**Usage Audit**은 조직의 크레딧이 어디에 사용되었는지 보여주므로, 어떤 쇼, 아티스트, 모델이 지출하고 있는지 확인하고 이에 맞춰 예산을 설정할 수 있습니다.
+
+![Usage Audit 개요](../assets/img/enterprise/admin_dashboard-usage_audit.png)
+
+### 날짜 선택 {: #choosing-the-dates }
+
+페이지는 최근 30일로 열립니다. 다른 범위를 선택하려면 **Date Range** 카드의 버튼(페이지를 열었을 때는 **Last 30 days**로 표시됨)을 클릭합니다. 빠른 범위(**Last 1 day**, **Last 30 days**, **Last 90 days**, **This month**) 중 하나를 선택하면 즉시 적용되며, 직접 날짜를 설정한 후 **Apply**를 클릭할 수도 있습니다. 페이지의 모든 차트와 합계는 이 범위를 사용합니다.
+
+![Usage Audit 날짜 범위 선택기](../assets/img/enterprise/admin_dashboard-usage_date_range.png)
+
+### 탭 {: #the-tabs }
+
+- **Overview**: 범위 내 총 지출, 프로젝트별, 라이선스 키별, 액세스 그룹별, 모델 제공자별 지출, 그리고 각 종류(이미지, 비디오, 3D, 텍스트)별 호출 수.
+- **Projects**: 목록에서 프로젝트를 선택하여 시간에 따른 지출, 사용한 모델, 예산 대비 현황을 확인합니다. 목록은 프로젝트와 동일한 방식으로 중첩되며 예산의 알림 임계값을 넘은 프로젝트에는 경고 아이콘이 표시됩니다.
+- **License Keys**: 라이선스 키별로 동일하게 제공됩니다.
+- **Access Groups**: 액세스 그룹별로 동일하게 제공됩니다. 두 그룹에 속한 키는 양쪽에 모두 집계되므로 그룹 합계가 조직의 실제 지출보다 클 수 있습니다.
+- **Per Model**: 모델 제공자별 지출과 각 제공자 내 모델별 지출.
+
+![장편 영화의 지출과 예산을 보여주는 Projects 탭](../assets/img/enterprise/admin_dashboard-usage_audit_projects.png)
+
+### 사용량 내보내기 {: #exporting-usage }
+
+**Export**를 클릭하면 날짜 범위 내의 모든 지출 기록을 호출당 한 행씩 다운로드하여 자체 보고서에 사용할 수 있습니다.
+
+![CSV 및 JSON Lines 형식이 있는 Export 메뉴](../assets/img/enterprise/admin_dashboard-usage_export.png)
+
+- **Format**: 스프레드시트용 **CSV** 또는 스크립트용 **JSON Lines**.
+- **Tags**: 열로 포함할 태그(예: `project`). 선택 해제하지 않으면 모두 포함됩니다.
+
+파일에는 차트에서 제외되는 사용자 자체 제공자 계정의 호출과 거부된 호출이 포함됩니다. 파일은 서버에서 준비되므로 메뉴를 닫거나 페이지를 벗어나도 되며, 준비가 완료되면 알림으로 다운로드를 제공합니다.
 
 ## 권한 에디터 (Permission Editor) {: #permission-editor }
 
@@ -215,3 +371,4 @@ Permission Editor에서는 라이선스 키가 수행할 수 있는 작업을 �
 3. 각 키를 적절한 액세스 그룹에 추가하면서 **사용자당 라이선스 키 생성** 후 각 사용자에게 토큰을 전달합니다.
 4. 사용자는 데스크톱 앱에 토큰을 붙여넣어(온프레미스 배포의 경우 [Admin Server](admin_server.md) 지정) 좌석을 **활성화**합니다. 라이선스 활성화 사용자는 에디터만 이용할 수 있으며 Admin Dashboard는 표시되지 않습니다.
 5. License Keys 섹션에서 좌석을 모니터링 및 관리합니다: 활성 **세션** 확인, 정체된 세션 **해제**, 분실된 토큰 **재발급**, 퇴사자 발생 시 키 **해지**.
+6. 플랜에 포함된 경우 [Spend & Budgets](#spend-budgets)에서 각 쇼, 키 또는 부서별로 **예산을 설정**하고, [Usage Audit](#usage-audit)에서 크레딧이 어디에 사용되는지 확인합니다.

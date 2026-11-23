@@ -50,7 +50,7 @@
 
 응답과 에이전트가 생성한 이미지는 열려 있는 프로젝트의 예산과 조직 전체 예산에 모두 포함됩니다.
 
-메시지에는 응답을 차단한 모든 예산의 이름이 표시됩니다. 이 이름을 Griptape 관리자에게 전달하세요. 관리자는 Griptape Cloud에서 예산을 상향하거나 동결을 해제할 수 있습니다. 워크플로우 실행을 중단시킨 예산은 다르게 표시됩니다. [워크플로우 실행의 예산 중단](../editor/running_workflows.md#when-a-budget-stops-a-run)을 참조하세요.
+메시지에는 응답을 차단한 모든 예산의 이름이 표시됩니다. 이 이름을 Griptape 관리자에게 전달하세요. 관리자는 Admin Dashboard의 [Spend & Budgets](../../enterprise/admin_dashboard.md#spend-budgets) 페이지에서 예산을 상향하거나 동결을 해제할 수 있습니다. 워크플로우 실행을 중단시킨 예산은 다르게 표시됩니다. [워크플로우 실행의 예산 중단](../editor/running_workflows.md#when-a-budget-stops-a-run)을 참조하세요.
 
 ## 다음 단계
 

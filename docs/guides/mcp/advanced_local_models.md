@@ -99,6 +99,8 @@ Filesystem 서버의 기능과 구성 옵션에 대한 자세한 정보는 [File
 
 > **중요**: `/Users/<username>/Desktop` 및 `/Users/<username>/Downloads`를 실제 사용자의 바탕화면 및 다운로드 폴더 경로로 변경하세요. Filesystem 서버는 명시적으로 허용한 디렉터리에만 접근할 수 있습니다.
 
+서버가 `[Errno 2] No such file or directory: 'npx'` 오류와 함께 시작되지 않으면 [서버가 시작되지 않음](./connection_types/stdio.md#server-wont-start)을 참조하세요.
+
 1. **Create Server를 클릭**합니다.
 
 ### 파일 시스템 접근 테스트

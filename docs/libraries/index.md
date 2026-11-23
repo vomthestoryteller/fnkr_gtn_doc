@@ -11,7 +11,7 @@
 | [Standard Library](../nodes/overview.md) | 284 | 기본 노드 — 에이전트, 텍스트, 이미지, 비디오, 오디오, 리스트, 딕셔너리, JSON, 실행 흐름 등 | 없음 (기본 설치됨) |
 | [Advanced Media Library](advanced_media/index.md) | 28 | 로컬 미디어 생성 및 조작 — 디퓨전 파이프라인, 이미지/비디오 보조 처리, LoRA, 얼굴 감지 | GPU 권장; 모델 다운로드를 위한 Hugging Face 계정 |
 | [OpenColorIO](opencolorio/index.md) | 2 | OCIO 설정을 사용한 전문가급 색상 관리 — 영화, VFX 및 애니메이션 파이프라인의 업계 표준 시스템 | OCIO 설정 파일 (`$OCIO` 환경 변수 또는 명시적 경로) |
-| [OpenEXR](openexr/index.md) | 4 | VFX 및 HDR 이미지 워크플로우를 위한 OpenEXR 파일 로드, 검사, 표시 및 저장 | 없음 (선택적으로 OpenColorIO와 연동) |
+| [OpenEXR](openexr/index.md) | 7 | VFX 및 HDR 이미지 워크플로우를 위한 OpenEXR 파일 및 프레임 시퀀스의 읽기, 검사, 표시 및 저장 | 엔진 0.104.0 이상 (선택적으로 OpenColorIO와 연동) |
 | [Nuke](nuke/index.md) | 3 | 캔버스에서 헤드리스(headless)로 `.nk` 스크립트를 실행하고 워크플로우를 버전 관리되는 Nuke 기즈모(gizmo)로 게시 | 로컬 Foundry Nuke 설치 및 라이선스 |
 | [Diffusers](diffusers/index.md) | 19 | 모듈형 🧨 Diffusers 파이프라인 — 개별적으로 연결 가능한 디퓨전 단계로 미디어 생성 워크플로우 구축 | GPU (CUDA 또는 MPS) |
 

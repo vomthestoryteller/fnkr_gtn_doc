@@ -15,7 +15,7 @@ GriptapeCloudImage 노드는 Griptape Cloud의 이미지 생성 서비스에 대
 
 ### 기본 설정
 
-1. 워크플로에 GriptapeCloudImage 노드를 추가합니다.
+1. 워크플로우에 GriptapeCloudImage 노드를 추가합니다.
 1. driver 출력을 이미지를 생성해야 하는 노드(예: GenerateImage)에 연결합니다.
 
 ### 파라미터 (Parameters) {: #parameters }
@@ -33,7 +33,7 @@ GriptapeCloudImage 노드는 Griptape Cloud의 이미지 생성 서비스에 대
 
 Griptape Cloud를 사용하여 이미지를 생성하려는 경우:
 
-1. 워크플로에 GriptapeCloudImage 노드를 추가합니다.
+1. 워크플로우에 GriptapeCloudImage 노드를 추가합니다.
 1. 세로형 이미지를 위해 "size"를 "1024x1792"로 설정합니다.
 1. "image_model_config" 출력을 GenerateImage의 "image_model_config" 입력에 연결합니다.
 1. 이제 해당 노드는 사용자의 설정을 적용하여 Griptape Cloud로 이미지를 생성합니다.

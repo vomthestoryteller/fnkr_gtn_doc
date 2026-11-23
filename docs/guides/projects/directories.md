@@ -9,11 +9,11 @@
 | 이름 | 기본 경로 | 설명 |
 | --- | --- | --- |
 | `inputs` | `inputs` | 프로젝트로 가져온 파일 — 업로드, 복사본 및 다운로드. |
-| `outputs` | `outputs` | 워크플로 실행 중에 노드에 의해 생성된 파일. |
+| `outputs` | `outputs` | 워크플로우 실행 중에 노드에 의해 생성된 파일. |
 | `temp` | `temp` | 임시 스크래치 파일. 실행 간에 안전하게 삭제할 수 있습니다. |
 | `griptape-nodes-previews` | `.griptape-nodes-previews` | 생성된 미리보기/썸네일 아티팩트. 소스 파일 계층 구조를 미러링합니다. |
 | `griptape-nodes-metadata` | `.griptape-nodes-metadata` | 프로젝트 파일용 사이드카 메타데이터. 소스 파일 계층 구조를 미러링합니다. |
-| `griptape-nodes-thumbnails` | `.griptape-nodes-thumbnails` | UI에 표시되는 워크플로 썸네일 이미지. |
+| `griptape-nodes-thumbnails` | `.griptape-nodes-thumbnails` | UI에 표시되는 워크플로우 썸네일 이미지. |
 
 모든 기본 경로는 상대 경로이며 프로젝트 기본 디렉터리를 기준으로 확인됩니다.
 
@@ -103,7 +103,7 @@ directories:
     path_macro: "{workflow_dir}/renders"
 ```
 
-이렇게 하면 `outputs` 디렉터리가 프로젝트 기본 디렉터리가 아닌 현재 워크플로의 위치에 상대적이 됩니다.
+이렇게 하면 `outputs` 디렉터리가 프로젝트 기본 디렉터리가 아닌 현재 워크플로우의 위치에 상대적이 됩니다.
 
 ## 플랫폼별 경로 (Per-platform paths) {: #per-platform-paths }
 

@@ -18,6 +18,22 @@ http://localhost:8125/mcp/
 INFO MCP server listening at http://127.0.0.1:8125/mcp/
 ```
 
+## 라이브러리 도구 (Library tools) {: #library-tools }
+
+일부 노드 라이브러리는 자체 MCP 도구를 제공합니다([`get_mcp_tools`](../../development/custom_nodes/advanced_libraries.md#get_mcp_tools) 참조). 이 도구들은 위의 기본 주소에서 제공되지 않습니다. 에디터의 채팅 에이전트는 별도 설정 없이 이 도구들을 사용합니다([라이브러리 도구](../agent/mcp_servers.md#library-tools) 참조).
+
+한 라이브러리의 도구를 사용하려면 해당 라이브러리의 주소를 별도의 서버로 클라이언트에 추가하세요. 주소는 라이브러리 이름을 소문자로 바꾸고, 공백과 구두점을 밑줄로 바꾼 값으로 끝납니다. 라이브러리 이름이 "Acme Render Tools"인 경우:
+
+```
+http://localhost:8125/mcp/libraries/acme_render_tools/
+```
+
+또는 하나의 서버에서 엔진의 도구와 일부 라이브러리의 도구를 함께 사용하려면, 기본 주소에 라이브러리를 쉼표로 구분하여 추가하세요. "Acme Render Tools"와 "Paint & Composite Tools"의 경우:
+
+```
+http://localhost:8125/mcp/?libraries=acme_render_tools,paint_composite_tools
+```
+
 ## 환경 변수 재정의 (Overrides) {: #overrides }
 
 호스트와 포트는 다음 환경 변수를 통해 제어할 수 있습니다:
@@ -82,6 +98,24 @@ INFO MCP server listening at http://127.0.0.1:8125/mcp/
 
 VS Code는 (`mcpServers` 대신) `servers`를 사용하고 `"type": "http"`를 지정해야 한다는 점에 유의하세요.
 
+### 구성에서 워크플로우 지정하기 (Name a workflow in the configuration) {: #name-a-workflow-in-the-configuration }
+
+클라이언트가 특정 워크플로우 하나를 대상으로 하게 하려면, 해당 워크플로우의 id를 `X-Griptape-Workflow-Id` 헤더로 추가하세요. [워크플로우 선택하기](#choose-the-workflow)를 참조하세요. Claude Code의 경우:
+
+```json
+{
+  "mcpServers": {
+    "griptape-nodes": {
+      "type": "streamable-http",
+      "url": "http://localhost:8125/mcp/",
+      "headers": { "X-Griptape-Workflow-Id": "<workflow id>" }
+    }
+  }
+}
+```
+
+Cursor와 VS Code도 `url` 옆에 같은 `headers` 객체를 사용합니다.
+
 ### Claude Desktop
 
 Claude Desktop의 `claude_desktop_config.json`은 `stdio` 서버만 지원합니다. 원격/HTTP MCP 서버에 연결하려면 다음 방법 중 하나를 사용하세요:
@@ -117,6 +151,15 @@ npx -y @modelcontextprotocol/inspector
 ```
 
 URL 필드에 `http://localhost:8125/mcp/`를 붙여넣고 전송 방식으로 **Streamable HTTP**를 선택합니다. 연결이 `TypeError: NetworkError when attempting to fetch resource` 오류로 실패하는 경우 대부분 CORS 문제입니다. 엔진의 MCP 서버는 현재 `Access-Control-Allow-Origin` 헤더를 내보내지 않으므로 브라우저의 교차 출처(cross-origin) 요청이 차단됩니다. 브라우저 대신 위의 CLI 명령을 사용하거나 브라우저 보안 설정을 완화한 상태로 inspector를 실행하세요.
+
+## 워크플로우 선택하기 (Choose the workflow) {: #choose-the-workflow }
+
+워크플로우를 구축하거나 변경하는 도구 호출은 열려 있는 워크플로우 하나를 대상으로 동작합니다. 클라이언트는 두 가지 방법 중 하나로 대상을 지정합니다.
+
+- **헤더.** 워크플로우의 id를 `X-Griptape-Workflow-Id` 헤더로 보냅니다. `EventRequestBatch` 안의 각 요청을 포함해 모든 도구 호출이 해당 워크플로우를 대상으로 동작합니다. 워크플로우는 저장해도 id를 유지합니다. `ListOpenWorkflowsRequest`는 열려 있는 모든 워크플로우를 id와 함께 나열합니다.
+- **세션 자체의 워크플로우.** 헤더를 보내지 않는 클라이언트는 `OpenWorkflowRequest`로 워크플로우를 열 수 있습니다. 열려 있는 워크플로우의 `workflow_id`를 지정하면 해당 워크플로우에서 작업하며, 결과에는 `already_open`이 설정되어 돌아오고 워크플로우에는 아무 변화도 없습니다. 아무것도 지정하지 않고 `create_flow`를 `true`로 설정하면 새 워크플로우를 시작합니다. 같은 MCP 세션의 이후 호출은 그 워크플로우를 대상으로 동작합니다. `open_workflow`에 자신이 연 워크플로우를 보고하는 호출도 같은 효과가 있습니다. 예를 들어 `SetWorkflowContextRequest`, 또는 워크플로우를 여는 경우의 `EnsureWorkflowAndFlowRequest`가 그렇습니다.
+
+호출이 대상으로 하는 워크플로우가 열려 있지 않은 경우(예: 탭을 닫은 경우) 호출은 `WorkflowNotOpenResultFailure`로 실패합니다. 이 결과의 `open_workflows`에는 열려 있는 워크플로우가 나열되므로, 그중 하나를 `OpenWorkflowRequest`로 열 수 있습니다. 세션은 자신의 워크플로우가 닫힌 뒤에도 그 워크플로우를 계속 대상으로 지정하므로, 세션이 `CloseWorkflowRequest` 또는 `ClearAllObjectStateRequest`로 직접 닫은 경우가 아니라면 세션이 다른 워크플로우를 열 때까지 모든 호출이 이렇게 실패합니다. 워크플로우를 닫으려면 `workflow_id`와 함께 `CloseWorkflowRequest`를 보내세요. 헤더나 세션이 어느 워크플로우를 지정하든 해당 `workflow_id`의 워크플로우가 닫힙니다. 헤더도 없고 세션 자체의 워크플로우도 없이 워크플로우를 대상으로 하는 호출은, 엔진에 열려 있는 워크플로우가 정확히 하나뿐이더라도 `WorkflowNotNamedResultFailure`로 실패합니다. 헤더를 보내거나, 먼저 `OpenWorkflowRequest`로 워크플로우를 여세요.
 
 ## 파라미터 값 (Parameter values) {: #parameter-values }
 

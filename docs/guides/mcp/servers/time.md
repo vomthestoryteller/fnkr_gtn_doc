@@ -1,6 +1,6 @@
 # Time MCP 서버
 
-[**Time MCP Server**](https://github.com/modelcontextprotocol/servers/tree/main/src/time)는 AI 에이전트에게 날짜 및 시간 작업을 제공하여 시간 관련 데이터, 일정 관리 및 시간 기반 계산을 처리할 수 있도록 지원합니다. 날짜, 시간, 시간대(타임존) 또는 일정을 처리해야 하는 모든 워크플로에 적합합니다.
+[**Time MCP Server**](https://github.com/modelcontextprotocol/servers/tree/main/src/time)는 AI 에이전트에게 날짜 및 시간 작업을 제공하여 시간 관련 데이터, 일정 관리 및 시간 기반 계산을 처리할 수 있도록 지원합니다. 날짜, 시간, 시간대(타임존) 또는 일정을 처리해야 하는 모든 워크플로우에 적합합니다.
 
 ## 설치
 

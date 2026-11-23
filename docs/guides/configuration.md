@@ -158,7 +158,7 @@ GTN_CONFIG_<SETTING_NAME>=<value>
 GTN_CONFIG_<PARENT>__<SUB_KEY>=<value>
 ```
 
-설정 이름에 이미 밑줄이 포함되어 있으므로 단일 밑줄 대신 이중 밑줄이 필요합니다. `GTN_CONFIG_WORKER_HEARTBEAT_TIMEOUT_S`는 최상위 설정인 `worker_heartbeat_timeout_s`와 `worker.heartbeat_timeout_s` 사이에 모호할 수 있습니다. 어떤 설정 이름에도 `__`가 포함되어 있지 않으므로 경로가 한 단계 내려가는 위치를 명확하게 표시합니다.
+설정 이름에 이미 밑줄이 포함되어 있으므로 단일 밑줄 대신 이중 밑줄이 필요합니다. `GTN_CONFIG_WORKER_LIBRARY_LOAD_TIMEOUT_S`는 최상위 설정인 `worker_library_load_timeout_s`와 `worker.library_load_timeout_s` 사이에 모호할 수 있습니다. 어떤 설정 이름에도 `__`가 포함되어 있지 않으므로 경로가 한 단계 내려가는 위치를 명확하게 표시합니다.
 
 환경 변수 오버라이드는 **가장 높은 우선순위**를 가집니다. 사용자 구성 파일, 프로젝트 인접 구성 파일, 프로젝트별 작업 공간 오버라이드 및 내장 기본값보다 우선합니다.
 
@@ -171,7 +171,7 @@ GTN_CONFIG_<PARENT>__<SUB_KEY>=<value>
 | `project_file` | `GTN_CONFIG_PROJECT_FILE` |
 | `log_level` | `GTN_CONFIG_LOG_LEVEL` |
 | `storage_backend` | `GTN_CONFIG_STORAGE_BACKEND` |
-| `worker.heartbeat_timeout_s` | `GTN_CONFIG_WORKER__HEARTBEAT_TIMEOUT_S` |
+| `worker.library_load_timeout_s` | `GTN_CONFIG_WORKER__LIBRARY_LOAD_TIMEOUT_S` |
 | `library.lazy_node_loading` | `GTN_CONFIG_LIBRARY__LAZY_NODE_LOADING` |
 | `agent.system_prompt` | `GTN_CONFIG_AGENT__SYSTEM_PROMPT` |
 
@@ -179,7 +179,7 @@ GTN_CONFIG_<PARENT>__<SUB_KEY>=<value>
 
 ```bash
 GTN_CONFIG_PROJECT_FILE=/shared/studio-project.yml gtn
-GTN_CONFIG_WORKER__HEARTBEAT_TIMEOUT_S=30 gtn
+GTN_CONFIG_WORKER__LIBRARY_LOAD_TIMEOUT_S=30 gtn
 GTN_CONFIG_LIBRARY__LAZY_NODE_LOADING=false gtn
 GTN_CONFIG_AGENT__SYSTEM_PROMPT="Answer tersely." gtn
 ```
@@ -204,6 +204,10 @@ GTN_CONFIG_DISCOVERY_MAX_DEPTH=20 gtn   # 더 깊게 중첩된 레이아웃 검�
 ```
 
 값 `0`은 최상위 디렉터리만 검색합니다(하위 디렉터리 없음).
+
+## 다른 컴퓨터에서 라이브러리 노드 실행하기 (Running a Library's Nodes on Another Computer) {: #running-a-librarys-nodes-on-another-computer }
+
+더 강력한 GPU가 있는 컴퓨터처럼 다른 컴퓨터에서 라이브러리의 노드를 실행하면서 자신의 컴퓨터에서는 계속 에디터로 작업하려면, 해당 컴퓨터의 엔진 ID와 함께 `distributed_execution.library_engines`에 라이브러리를 나열하세요. 절차와 요구 사항은 [다른 컴퓨터에서 노드 실행하기](run_nodes_on_another_computer.md)를 참조하세요.
 
 ## 작업 공간 디렉터리 (Workspace Directory) {: #workspace-directory }
 
@@ -257,6 +261,10 @@ libraries_dir: "${GTN_DEFAULT_LIBRARIES_ROOT}/shared"
 !!! warning
 
     설정된 적이 없는 변수를 지정하는 프로젝트 파일은 **로드 시점에 거부**되며 프로젝트가 열리지 않습니다. 따라서 `${GTN_DEFAULT_LIBRARIES_ROOT}`를 사용하는 프로젝트 파일에는 이를 게시하는 엔진 버전이 필요합니다.
+
+## 전송 계층 (Transports) {: #transports }
+
+파이프라인 스크립트, DCC 패널, `gtn request` 명령처럼 에디터가 아닌 프로그램은 `transports` 키로 설정하는 전송 계층(transport)을 통해 엔진에 접근합니다. 각 전송 계층의 용도와 켜는 방법은 [전송 계층 (Transports)](transports.md)을 참조하세요.
 
 ## 정적 파일 서버 구성 (Static File Server Configuration) {: #static-file-server-configuration }
 

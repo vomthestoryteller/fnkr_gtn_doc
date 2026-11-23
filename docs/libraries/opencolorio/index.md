@@ -53,7 +53,7 @@ environment:
 1. 캔버스에 **Load OCIO Config** 노드를 추가합니다.
     - `$OCIO`가 설정되어 있으면 노드가 자동으로 경로를 감지하고 표시합니다.
 1. `config` 출력을 **OCIO Color Parameters** 노드에 연결하고 소스 색공간, 디스플레이, 뷰를 선택합니다.
-1. `color_params` 출력을 `OCIOColorParamsArtifact`를 허용하는 모든 노드에 연결합니다 — 예를 들어 [OpenEXR 라이브러리](../openexr/index.md)의 [Display EXR Part](../openexr/display_exr_part.md) 및 [Display EXR Channel](../openexr/display_exr_channel.md) 노드가 있습니다.
+1. `color_params` 출력을 `OCIOColorParamsArtifact`를 허용하는 모든 노드에 연결합니다 — 예를 들어 [OpenEXR 라이브러리](../openexr/index.md)의 [Read EXR](../openexr/read_exr.md), [Display EXR Part](../openexr/display_exr_part.md), [Display EXR Channel](../openexr/display_exr_channel.md), [EXR Sequence to Preview](../openexr/exr_sequence_to_preview.md) 노드가 있습니다.
 
 ```text
 Load OCIO Config → OCIO Color Parameters → (다운스트림 변환/표시 노드들)
@@ -61,7 +61,7 @@ Load OCIO Config → OCIO Color Parameters → (다운스트림 변환/표시 �
 
 ## 다른 라이브러리에서의 활용
 
-선택 노드 외에도 이 라이브러리는 다른 라이브러리에서 호출할 수 있는 색공간 변환 서비스를 제공합니다. [OpenEXR 라이브러리](../openexr/index.md)는 이를 자동으로 감지합니다: OpenColorIO 라이브러리가 설치되어 있으면 EXR 표시 노드가 로컬 톤 매핑 대신 OCIO 관리 색상(`color_mode: ocio`)을 기본값으로 사용합니다.
+선택 노드 외에도 이 라이브러리는 다른 라이브러리에서 호출할 수 있는 색공간 변환 서비스를 제공합니다. [OpenEXR 라이브러리](../openexr/index.md)는 이를 자동으로 감지합니다: OpenColorIO 라이브러리가 설치되어 있으면 EXR 표시 노드가 로컬 디스플레이 변환 대신 OCIO 관리 색상(`color_mode: ocio`)을 기본값으로 사용합니다.
 
 ## 지원 및 문의
 

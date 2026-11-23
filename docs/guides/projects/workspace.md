@@ -196,7 +196,7 @@ workspace_dir: "./workspace"
 
 ## 경로 확인 방법 (How paths resolve) {: #how-paths-resolve }
 
-워크플로의 상대 파일 경로는 **작업 공간 디렉터리**를 기준으로 확인됩니다. 작업 공간이 `/Users/you/workspace/`이고 상황 매크로가 `outputs/render_001.png`로 확인되는 경우 최종 절대 경로는 `/Users/you/workspace/outputs/render_001.png`입니다.
+워크플로우의 상대 파일 경로는 **작업 공간 디렉터리**를 기준으로 확인됩니다. 작업 공간이 `/Users/you/workspace/`이고 상황 매크로가 `outputs/render_001.png`로 확인되는 경우 최종 절대 경로는 `/Users/you/workspace/outputs/render_001.png`입니다.
 
 프로젝트 파일에 작성된 상대 경로는 프로젝트 YAML이 포함된 폴더를 기준으로 확인되며, 위의 `workspace_dir: ./workspace` 예제가 작업 공간을 찾는 방식이 바로 이것입니다.
 
