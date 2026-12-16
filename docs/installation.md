@@ -140,3 +140,5 @@ Enter 키를 누르면 기본값(`<현재_작업_디렉토리>/GriptapeNodes`, �
 이제 Griptape Nodes에서 실제로 작업하는 방법을 배워보겠습니다! [시작하기](tutorials/index.md)
 
 Griptape Nodes를 제거하려면 [Griptape Nodes 제거](uninstalling.md)를 참조하세요.
+
+프록시 뒤에서, TLS 검사를 사용하는 환경에서, 또는 인터넷 연결 없이 실행하시나요? [오프라인 및 프록시 설치](offline_and_proxy_installs.md)를 참조하세요.

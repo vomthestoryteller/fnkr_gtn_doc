@@ -18,6 +18,22 @@ http://localhost:8125/mcp/
 INFO MCP server listening at http://127.0.0.1:8125/mcp/
 ```
 
+## 토큰 (Token) {: #token }
+
+Griptape Nodes는 컴퓨터의 다른 프로그램이 임의로 제어할 수 없도록 사용자가 설정한 앱의 연결만 허용합니다. 모든 요청은 `Authorization` 헤더로 전송되는 토큰을 포함해야 합니다:
+
+```
+Authorization: Bearer <token>
+```
+
+가장 쉬운 설정 방법은 에디터를 사용하는 것입니다. **Settings > MCP Servers**를 열고 **Connect Other Apps** 아래에서 **Generate Token**을 클릭하세요. 같은 섹션에 주소와 토큰이 표시되며, **Copy Config** 버튼을 누르면 Claude Code, Cursor, VS Code 또는 Claude Desktop용으로 준비된 구성이 복사됩니다. 새 토큰은 엔진을 재시작할 필요 없이 즉시 작동합니다.
+
+토큰은 `GTN_ENGINE_ACCESS_TOKEN` 시크릿으로 저장됩니다. 환경 변수로 직접 설정하거나 **Secrets** 설정 페이지에서 설정할 수도 있습니다. 환경 변수가 저장된 시크릿보다 우선하며, 이 경우 에디터에서는 값을 변경할 수 없습니다. 예를 들어 `openssl rand -hex 32`의 출력처럼 충분히 긴 임의의 문자열이면 무엇이든 작동합니다. 토큰을 가진 대상은 무엇이든 엔진을 제어할 수 있으므로 외부에 노출되지 않도록 보관하세요.
+
+토큰이 설정되기 전까지는 외부 클라이언트가 연결할 수 없습니다. 엔진은 시작할 때마다 에디터 자체의 채팅 에이전트만 아는 임시 토큰을 생성합니다. 올바른 토큰이 없는 요청은 `401 Unauthorized`를 받습니다.
+
+헤더를 보낼 수 없는 클라이언트의 경우 `GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false`를 설정하여 검사를 끌 수 있습니다. 이렇게 하면 머신에서 실행되는 모든 프로그램이 엔진을 제어할 수 있으므로, 해당 머신에서 실행되는 모든 항목을 신뢰할 때만 사용하세요.
+
 ## 라이브러리 도구 (Library tools) {: #library-tools }
 
 일부 노드 라이브러리는 자체 MCP 도구를 제공합니다([`get_mcp_tools`](../../development/custom_nodes/advanced_libraries.md#get_mcp_tools) 참조). 이 도구들은 위의 기본 주소에서 제공되지 않습니다. 에디터의 채팅 에이전트는 별도 설정 없이 이 도구들을 사용합니다([라이브러리 도구](../agent/mcp_servers.md#library-tools) 참조).
@@ -36,21 +52,25 @@ http://localhost:8125/mcp/?libraries=acme_render_tools,paint_composite_tools
 
 ## 환경 변수 재정의 (Overrides) {: #overrides }
 
-호스트와 포트는 다음 환경 변수를 통해 제어할 수 있습니다:
+서버는 다음 환경 변수를 통해 제어할 수 있습니다:
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
 | `GTN_MCP_SERVER_HOST` | `localhost` | 바인딩할 인터페이스. 명시적으로 지정하려면 `127.0.0.1`을, LAN 연결을 허용하려면 `0.0.0.0`을 사용하세요. |
 | `GTN_MCP_SERVER_PORT` | `8125` | TCP 포트. `0`으로 설정하면 OS가 사용 가능한 포트를 임의로 할당합니다. |
 | `GTN_MCP_SERVER_LOG_LEVEL` | `ERROR` | MCP 서버의 uvicorn 로그 레벨입니다. |
+| `GTN_ENGINE_ACCESS_TOKEN` | 시작 시마다 새로 생성 | 클라이언트가 전송하는 토큰입니다. [토큰 (Token)](#token)을 참조하세요. |
+| `GTN_REQUIRE_ENGINE_ACCESS_TOKEN` | `true` | 토큰 없이도 요청을 허용하려면 `false`로 설정하세요. |
+
+엔진은 `GTN_ENGINE_ACCESS_TOKEN`을 제외한 모든 변수를 `.env` 파일을 로드하기 전인 시작 시점에 읽으므로, 엔진을 실행하는 환경에서 설정하세요. `.env` 파일이나 Secrets 페이지의 항목은 적용되지 않습니다.
 
 구성된 포트가 이미 사용 중인 경우 엔진은 OS가 할당한 포트로 대체합니다. 실제 URL은 시작 로그를 확인하세요.
 
 !!! warning "기본적으로 로컬 전용 (Local-only by default)"
 
-    엔진은 `localhost`에 바인딩되므로 동일한 머신에 있는 프로세스만 접근할 수 있습니다. MCP 서버에는 별도의 인증 절차가 없습니다. 접근 가능한 모든 대상을 완전히 신뢰할 수 있는 경우가 아니라면 `0.0.0.0`에 바인딩하거나 네트워크에 포트를 노출하지 마세요.
+    엔진은 `localhost`에 바인딩되므로 동일한 머신에 있는 프로세스만 접근할 수 있습니다. `localhost`에 바인딩된 경우 서버는 다른 호스트 이름으로 지정된 요청도 거부하여 웹 페이지가 DNS 리바인딩(rebinding)을 통해 접근하는 것을 차단합니다. `0.0.0.0`이나 다른 인터페이스에 바인딩된 경우에는 토큰이 유일한 보호 수단이며 일반 HTTP를 통해 암호화되지 않은 채로 전송됩니다. 신뢰하는 네트워크에서만 포트를 노출하세요.
 
-## 클라이언트 구성
+## 클라이언트 구성 {: #client-configuration }
 
 ### Claude Code
 
@@ -60,8 +80,9 @@ http://localhost:8125/mcp/?libraries=acme_render_tools,paint_composite_tools
 {
   "mcpServers": {
     "griptape-nodes": {
-      "type": "streamable-http",
-      "url": "http://localhost:8125/mcp/"
+      "type": "http",
+      "url": "http://localhost:8125/mcp/",
+      "headers": { "Authorization": "Bearer <token>" }
     }
   }
 }
@@ -75,7 +96,8 @@ http://localhost:8125/mcp/?libraries=acme_render_tools,paint_composite_tools
 {
   "mcpServers": {
     "griptape-nodes": {
-      "url": "http://localhost:8125/mcp/"
+      "url": "http://localhost:8125/mcp/",
+      "headers": { "Authorization": "Bearer <token>" }
     }
   }
 }
@@ -90,7 +112,8 @@ http://localhost:8125/mcp/?libraries=acme_render_tools,paint_composite_tools
   "servers": {
     "griptape-nodes": {
       "type": "http",
-      "url": "http://localhost:8125/mcp/"
+      "url": "http://localhost:8125/mcp/",
+      "headers": { "Authorization": "Bearer <token>" }
     }
   }
 }
@@ -106,9 +129,9 @@ VS Code는 (`mcpServers` 대신) `servers`를 사용하고 `"type": "http"`를 �
 {
   "mcpServers": {
     "griptape-nodes": {
-      "type": "streamable-http",
+      "type": "http",
       "url": "http://localhost:8125/mcp/",
-      "headers": { "X-Griptape-Workflow-Id": "<workflow id>" }
+      "headers": { "Authorization": "Bearer <token>", "X-Griptape-Workflow-Id": "<workflow id>" }
     }
   }
 }
@@ -118,28 +141,29 @@ Cursor와 VS Code도 `url` 옆에 같은 `headers` 객체를 사용합니다.
 
 ### Claude Desktop
 
-Claude Desktop의 `claude_desktop_config.json`은 `stdio` 서버만 지원합니다. 원격/HTTP MCP 서버에 연결하려면 다음 방법 중 하나를 사용하세요:
-
-- 앱 내에서 **Settings → Connectors → Add custom connector**를 사용하고 `http://localhost:8125/mcp/`를 붙여넣거나,
-- 구성 파일에서 [`mcp-remote`](https://www.npmjs.com/package/mcp-remote)로 URL을 래핑합니다:
+Claude Desktop의 `claude_desktop_config.json`은 `stdio` 서버만 지원하며, **Settings → Connectors → Add custom connector**는 토큰을 전송할 수 없습니다. 대신 구성 파일에서 [`mcp-remote`](https://www.npmjs.com/package/mcp-remote)로 URL을 감싸서 사용하세요:
 
 ```json
 {
   "mcpServers": {
     "griptape-nodes": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "http://localhost:8125/mcp/"]
+      "args": ["-y", "mcp-remote", "http://localhost:8125/mcp/", "--header", "Authorization:${GTN_AUTH_HEADER}"],
+      "env": { "GTN_AUTH_HEADER": "Bearer <token>" }
     }
   }
 }
 ```
 
-## 연결 확인하기
+Windows에서 `npx`가 인수 내부의 공백을 유지하지 못하므로, `args`에는 공백을 두지 않고 헤더 값을 `env`에 넣습니다.
+
+## 연결 확인하기 {: #verifying-the-connection }
 
 가장 간단한 비대화형 확인 방법은 [MCP Inspector](https://github.com/modelcontextprotocol/inspector) CLI를 사용하는 것입니다. 엔진이 Streamable HTTP를 사용하므로 `--transport http` 플래그를 전달하세요:
 
 ```bash
-npx -y @modelcontextprotocol/inspector --cli http://localhost:8125/mcp/   --transport http --method tools/list
+npx -y @modelcontextprotocol/inspector --cli http://localhost:8125/mcp/ \
+  --transport http --method tools/list --header "Authorization: Bearer $GTN_ENGINE_ACCESS_TOKEN"
 ```
 
 `--transport http`를 지정하지 않으면 inspector가 기본적으로 SSE를 사용하며 `SSE error: Non-200 status code (400)` 에러가 발생합니다. 이는 엔진이 유효한 MCP 세션 없이 들어오는 SSE 스타일의 GET 요청을 거부하기 때문입니다.
@@ -150,7 +174,7 @@ Inspector는 브라우저 UI도 제공합니다:
 npx -y @modelcontextprotocol/inspector
 ```
 
-URL 필드에 `http://localhost:8125/mcp/`를 붙여넣고 전송 방식으로 **Streamable HTTP**를 선택합니다. 연결이 `TypeError: NetworkError when attempting to fetch resource` 오류로 실패하는 경우 대부분 CORS 문제입니다. 엔진의 MCP 서버는 현재 `Access-Control-Allow-Origin` 헤더를 내보내지 않으므로 브라우저의 교차 출처(cross-origin) 요청이 차단됩니다. 브라우저 대신 위의 CLI 명령을 사용하거나 브라우저 보안 설정을 완화한 상태로 inspector를 실행하세요.
+URL 필드에 `http://localhost:8125/mcp/`를 붙여넣고 전송 방식으로 **Streamable HTTP**를 선택한 뒤 `Authorization` 헤더를 추가합니다. 연결이 `TypeError: NetworkError when attempting to fetch resource` 오류로 실패하는 경우 대부분 CORS 문제입니다. 엔진의 MCP 서버는 현재 `Access-Control-Allow-Origin` 헤더를 내보내지 않으므로 브라우저의 교차 출처(cross-origin) 요청이 차단됩니다. 브라우저 대신 위의 CLI 명령을 사용하거나 브라우저 보안 설정을 완화한 상태로 inspector를 실행하세요.
 
 ## 워크플로우 선택하기 (Choose the workflow) {: #choose-the-workflow }
 
@@ -160,6 +184,10 @@ URL 필드에 `http://localhost:8125/mcp/`를 붙여넣고 전송 방식으로 *
 - **세션 자체의 워크플로우.** 헤더를 보내지 않는 클라이언트는 `OpenWorkflowRequest`로 워크플로우를 열 수 있습니다. 열려 있는 워크플로우의 `workflow_id`를 지정하면 해당 워크플로우에서 작업하며, 결과에는 `already_open`이 설정되어 돌아오고 워크플로우에는 아무 변화도 없습니다. 아무것도 지정하지 않고 `create_flow`를 `true`로 설정하면 새 워크플로우를 시작합니다. 같은 MCP 세션의 이후 호출은 그 워크플로우를 대상으로 동작합니다. `open_workflow`에 자신이 연 워크플로우를 보고하는 호출도 같은 효과가 있습니다. 예를 들어 `SetWorkflowContextRequest`, 또는 워크플로우를 여는 경우의 `EnsureWorkflowAndFlowRequest`가 그렇습니다.
 
 호출이 대상으로 하는 워크플로우가 열려 있지 않은 경우(예: 탭을 닫은 경우) 호출은 `WorkflowNotOpenResultFailure`로 실패합니다. 이 결과의 `open_workflows`에는 열려 있는 워크플로우가 나열되므로, 그중 하나를 `OpenWorkflowRequest`로 열 수 있습니다. 세션은 자신의 워크플로우가 닫힌 뒤에도 그 워크플로우를 계속 대상으로 지정하므로, 세션이 `CloseWorkflowRequest` 또는 `ClearAllObjectStateRequest`로 직접 닫은 경우가 아니라면 세션이 다른 워크플로우를 열 때까지 모든 호출이 이렇게 실패합니다. 워크플로우를 닫으려면 `workflow_id`와 함께 `CloseWorkflowRequest`를 보내세요. 헤더나 세션이 어느 워크플로우를 지정하든 해당 `workflow_id`의 워크플로우가 닫힙니다. 헤더도 없고 세션 자체의 워크플로우도 없이 워크플로우를 대상으로 하는 호출은, 엔진에 열려 있는 워크플로우가 정확히 하나뿐이더라도 `WorkflowNotNamedResultFailure`로 실패합니다. 헤더를 보내거나, 먼저 `OpenWorkflowRequest`로 워크플로우를 여세요.
+
+## 실행 취소 (Undo) {: #undo }
+
+에이전트의 변경사항은 도구 호출 단위로 한 번에 하나씩 실행 취소할 수 있으며, `EventRequestBatch`는 한 단계로 묶여 실행 취소됩니다. `UndoRequest` 및 `RedoRequest`를 호출하여 이전 및 다음 단계로 이동하거나, 여러 호출에 동일한 `undo_group`을 설정하여 함께 실행 취소할 수 있습니다. [실행 취소 및 다시 실행](../transports.md#undo-and-redo)을 참조하세요.
 
 ## 파라미터 값 (Parameter values) {: #parameter-values }
 

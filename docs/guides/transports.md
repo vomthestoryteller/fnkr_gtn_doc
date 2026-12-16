@@ -124,16 +124,19 @@ Griptape Cloud API 키 없이 `websocket_api`를 켜면 역시 경고와 함께 
 
 열린 워크플로우의 `state`가 바뀔 때도 엔진이 알립니다. `WorkflowStateChangedEvent`는 `workflow_id`에 워크플로우를 명시하고 새 `state`를 담으며, 어느 클라이언트가 편집, 저장 또는 실행했는지와 관계없이 전송됩니다.
 
+이름, 파일, 설명, 썸네일 또는 템플릿 플래그처럼 `ListOpenWorkflowsRequest`가 열린 워크플로우에 대해 나열하는 다른 항목이 바뀔 때는, 어느 요청이 변경했든 상관없이 `WorkflowDetailsChangedEvent`가 현재 상태의 워크플로우를 `open_workflow`에 담아 전달합니다.
+
 ### 열린 워크플로우 (Open workflows) {: #open-workflows }
 
-워크플로우마다 탭이 있는 클라이언트는 세 가지 요청과 위의 두 이벤트를 사용합니다.
+워크플로우마다 탭이 있는 클라이언트는 세 가지 요청과 위의 이벤트들을 사용합니다.
 
-- `ListOpenWorkflowsRequest`는 `engine_run_id`와 `open_workflows`의 열린 워크플로우를 반환하며, 각 항목은 `workflow_id`, `name`, `display_name`, `workflow_file_path`, `is_saved`, `has_active_flow`, `state`를 가집니다. 고유하지 않은 `display_name`을 표시하고, 워크플로우는 `workflow_id`로 지정하세요. 연결할 때 이 요청을 보내 탭의 워크플로우를 찾으세요. `workflow_file_path`는 워크플로우가 저장되지 않은 동안에만 `null`이며, 그때 `is_saved`는 false입니다.
+- `ListOpenWorkflowsRequest`는 `engine_run_id`와 `open_workflows`의 열린 워크플로우를 반환하며, 각 항목은 `workflow_id`, `name`, `display_name`, `workflow_file_path`, `is_saved`, `has_active_flow`, `description`, `image`, `is_template`, `state`를 가집니다. 고유하지 않은 `display_name`을 표시하고, 워크플로우는 `workflow_id`로 지정하세요. 연결할 때 이 요청을 보내 탭의 워크플로우를 찾으세요. `workflow_file_path`는 워크플로우가 저장되지 않은 동안에만 `null`이며, 그때 `is_saved`는 false입니다. `image`는 워크플로우의 메타데이터와 동일한 방식으로(`save_workflow_thumbnail` 시츄에이션 아래의 파일 또는 URL) 썸네일을 지정합니다.
 - `state`는 워크플로우가 무엇을 하고 있는지 알려 줍니다.
     - `has_unsaved_changes`는 요청이 워크플로우를 변경하면 true가 되고, 저장이 자체 파일에 기록되거나 이름 변경으로 파일이 이동하면 다시 false가 됩니다. 워크플로우를 원래 파일에 그대로 둔 채 하는 다른 이름으로 저장(Save As)은 true를 유지합니다. 워크플로우를 열 때는 false입니다.
     - `run_state`는 중단점(breakpoint)에서 일시 중지된 실행을 포함해 워크플로우의 실행이 진행 중이면 `running`이고, 그렇지 않으면 `idle`입니다.
     - `queued_run_count`는 진행 중인 실행이 끝나기를 기다리는 실행의 수입니다.
     - `last_run_error`는 가장 최근 실행이 실패한 이유를 알려 줍니다. 해당 실행이 성공했거나 취소되었으면 `null`이며, 다음 실행이 시작되면 지워집니다.
+    - `undo_label`과 `redo_label`은 `UndoRequest` 및 `RedoRequest`가 되돌리거나 다시 적용할 작업(예: "Set Parameter Value")의 이름을 나타냅니다. 실행 취소하거나 다시 실행할 항목이 없으면 각각 `null`입니다. [실행 취소 및 다시 실행](#undo-and-redo)을 참조하세요.
 - `OpenWorkflowRequest`는 `workflow_id` 또는 `workflow_name`으로 워크플로우를 열고, 둘 다 지정하지 않으면 저장되지 않은 새 워크플로우를 엽니다. `create_flow`는 새 워크플로우를 저장하는 데 필요한 최상위 플로우를 만들고, `working_directory`는 저장 전까지 파일을 기록할 위치를 정합니다. 이미 열려 있는 워크플로우는 `already_open`이 설정되어 반환되며, 다른 요청이 아직 열고 있는 중이면 빌드가 끝난 후에 반환됩니다. 이 요청은 기존 워크플로우 옆에 새로 열며 어떤 워크플로우도 닫지 않습니다. 다음과 같은 경우 실패합니다.
     - 알 수 없는 id 또는 이름이면 `WorkflowNotFoundResultFailure`. 저장되지 않은 워크플로우는 닫히거나 재시작되면 여기에 해당합니다.
     - 파일 빌드에 실패하면 `OpenWorkflowResultFailure`.
@@ -156,6 +159,21 @@ Griptape Cloud API 키 없이 `websocket_api`를 켜면 역시 경고와 함께 
 `RenameWorkflowRequest`, `MoveWorkflowRequest`, `DeleteWorkflowRequest`, `BranchWorkflowRequest`, `MergeWorkflowBranchRequest`, `ResetWorkflowBranchRequest`, `CompareWorkflowsRequest`, `GetWorkflowMetadataRequest`, `SetWorkflowMetadataRequest`, `GetWorkflowInfoRequest`는 `open_workflow_id`가 지정한 워크플로우가 아니라 요청이 지정한 저장된 워크플로우에서 동작하므로, 탭에서 열려 있지 않은 워크플로우의 이름을 바꾸거나 삭제할 수 있습니다. 이름이 바뀌거나 이동해도 유지되는 `workflow_id`로 지정하거나, 이름 변경이나 이동과 함께 바뀌는 `workflow_name`으로 지정하세요. 둘 다 지정한 요청은 두 값이 같은 워크플로우를 가리키지 않으면 실패합니다. `CompareWorkflowsRequest`는 두 번째 워크플로우를 같은 방식으로 `compare_workflow_id` 또는 `compare_workflow_name`으로 지정합니다. `ImportWorkflowAsReferencedSubFlowRequest`, `SaveSubflowToWorkflowRequest`, `GetWorkflowShapeRequest`, `GetWorkflowRunCommandRequest`, `GetPublishOptionsRequest`는 열려 있는 워크플로우에서 동작하면서 저장되었거나 가져온 워크플로우를 지정하며, 같은 방식으로 `workflow_id`를 받습니다. `PublishWorkflowRequest`는 `open_workflow_id`가 지정한 워크플로우를 게시하므로, 함께 주는 `workflow_id`는 그 워크플로우여야 합니다. 요청이나 결과 안의 `workflow_id`는 해당 요청이나 결과가 다루는 워크플로우를 가리키며, 다른 이름으로 저장이 만든 복사본처럼 열려 있지 않을 수도 있습니다. 열려 있는 워크플로우의 이름을 바꾸면 새 파일로 저장됩니다. 열려 있지 않은 워크플로우의 이름을 바꾸면 파일이 이동합니다. 어느 쪽이든 이름 변경이 다른 워크플로우의 파일을 덮어쓰지는 않습니다. `EnsureWorkflowAndFlowRequest`의 결과와 워크플로우를 열거나, 로드하거나, 저장하는 요청의 결과에는 `open_workflow`, 즉 이후 열려 있는 워크플로우가 `ListOpenWorkflowsRequest`가 나열하는 형식으로 들어 있습니다. 저장 후에는 저장의 `workflow_id`를 결과 자체의 `workflow_id`와 비교하세요. 일치하면 열린 워크플로우가 저장된 파일이고, 다르면 저장이 복사본을 기록했으며 원본은 열려 있는 것입니다. `continue_in_copy`를 설정한 다른 이름으로 저장 또는 버전 저장은 열려 있는 워크플로우와 그 `workflow_id` 및 모든 내용을 새 파일로 유지하고, 원래 파일은 새 id를 가진 별도의 워크플로우로 등록합니다. 이때 결과의 `open_workflow`는 새 이름과 파일을 보고합니다. 저장은 다른 열린 워크플로우의 파일을 절대 덮어쓰지 않습니다.
 
 조직에서 라이선스 키를 사용하는 경우 엔진은 각 요청을 라이선스에 대해 확인합니다. 라이선스가 허용하지 않는 요청은 실행되지 않고 거부됩니다.
+
+### 실행 취소 및 다시 실행 (Undo and redo) {: #undo-and-redo }
+
+요청에 원하는 문자열인 `undo_group`이 포함되면 해당 요청은 실행 취소 가능한 요청이 됩니다. 동일한 그룹을 공유하는 요청들은 한 단계로 묶여 실행 취소되므로, 여러 노드를 한 번에 드래그하는 것처럼 사용자가 수행하는 각 작업마다 새로운 그룹을 시작하세요. `undo_label`은 "Move 3 nodes"처럼 해당 단계의 이름을 지정합니다. 이를 생략하면 첫 번째 요청의 이름을 따서 단계 이름이 지정됩니다.
+
+`UndoRequest`는 `open_workflow_id`가 지정한 워크플로우의 마지막 단계를 되돌리고, `RedoRequest`는 이를 다시 적용합니다. 새로운 단계를 시작하면 다시 실행(redo)할 수 있었던 내역이 버려지며, 다시 실행할 때 해당 변경사항 없이 재구성되는 것을 막기 위해 워크플로우를 변경하는 다른 모든 요청도 마찬가지로 다시 실행 내역을 버립니다. 워크플로우 실행(run)이나 워크플로우를 그대로 유지하는 요청은 이를 버리지 않습니다. 워크플로우가 실행 중이거나 단계의 요청이 아직 실행 중일 때는 두 요청 모두 실패합니다. 새로운 단계를 시작하는 요청은 이전 단계의 요청들이 끝날 때까지 대기하므로, 에디터와 에이전트처럼 두 클라이언트가 동시에 편집하더라도 서로의 단계를 쪼개지 않습니다. 읽기 전용 요청처럼 워크플로우를 전혀 변경하지 않는 요청은 어떤 단계에도 속하지 않으므로 단계를 종료시키지도 않고 기다리지도 않습니다.
+
+실행 취소는 해당 단계가 변경한 노드만 변경하며, 각 노드를 그 단계 이전에 저장했을 때 다시 열리는 것과 동일한 상태로 되돌립니다:
+
+- 단계에서 변경하지 않은 노드는 최신 결과와 로드된 모델 등 메모리에 보유한 모든 항목을 유지한 채 그대로 남습니다. 단계에서 위치, 크기 또는 잠금 상태만 변경된 노드는 제자리에서 원래대로 변경됩니다. 그 외에 단계에서 변경된 모든 노드는 다시 빌드되고 다운스트림의 모든 노드와 함께 다시 실행할 대상으로 표시됩니다. 그룹은 멤버들과 함께 다시 빌드됩니다.
+- `undo_group`이 없는 요청이나 실행(run)으로 인해 발생한 변경사항은 그 이전 단계와 함께 되돌려집니다. 실행 시작, 단계별 실행(stepping), 취소 및 실행 초기화는 단계로 기록되지 않습니다.
+- 워크플로우 변수는 그대로 유지됩니다.
+- 각 워크플로우는 최근 100단계를 유지합니다. 워크플로우를 닫거나 엔진을 재시작하면 기록이 지워집니다.
+
+실행 취소는 워크플로우를 변경하는 개별 요청들의 결과를 보내지 않고 워크플로우를 변경합니다. 표시 중인 워크플로우에 대해 어느 클라이언트가 보냈든 `UndoResultSuccess` 또는 `RedoResultSuccess`가 도착하면 워크플로우를 다시 읽으세요. `workflow_rebuilt`가 설정된 `UndoResultFailure` 또는 `RedoResultFailure`가 도착했을 때도 동일하게 다시 읽으세요(실행 취소를 완료할 수 없어 엔진이 워크플로우를 이전 상태로 다시 빌드했으며 노드들의 결과가 소실된 상태입니다). 노드는 이름을 유지하고 파라미터는 요소 ID를 유지하므로 이전과 동일하게 읽히는 항목은 유지할 수 있습니다. 측정한 크기처럼 화면에 표시하는 내용과 엔진의 상태를 맞추기 위해서만 보내는 변경사항은 어떤 `undo_group`에도 넣지 마세요. 워크플로우를 변경하는 요청은 다시 실행할 수 있는 내역을 버리므로, 엔진이 보유한 값과 다를 때만 해당 요청을 보내세요.
 
 ### 워크플로우 추적하기 (Following a workflow) {: #following-a-workflow }
 
@@ -252,7 +270,7 @@ async def main():
 asyncio.run(main())
 ```
 
-먼저 `websocket_direct`를 켜세요. [로컬 에디터](local_editor.md)와 Griptape Nodes Desktop이 이 트랜스포트를 사용합니다. Desktop의 **Direct Engine WebSocket URL** 설정은 여기의 `host` 및 `port`와 일치해야 합니다([앱 설정](desktop/app_settings.md) 참조).
+먼저 `websocket_direct`를 켜세요. [로컬 에디터](local_editor.md)와 Griptape Nodes Desktop이 이 트랜스포트를 사용합니다. Desktop은 엔진을 시작할 때마다 **Direct Engine WebSocket URL** 설정([앱 설정](desktop/app_settings.md) 참조)에서 `host`와 `port`를 설정하며, 이 값들은 구성 파일을 덮어씁니다. 예를 들어 `0.0.0.0`에서 수신 대기하도록 직접 값을 선택하려면 대신 `gtn`으로 엔진을 실행하세요.
 
 ### 웹 페이지에서 호출하기 (Calling from a web page) {: #calling-from-a-web-page }
 

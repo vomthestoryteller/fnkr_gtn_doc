@@ -166,6 +166,8 @@ Start Flow 노드에 복사한 뒤 실행하고, End Flow 값을 노드의 출�
 세션의 이후 실행에서 재사용되며 저장된 워크플로우에는 기록되지 않으므로, 사용자의 파일에는 노드 뒤의
 워크플로우 사본이 아니라 노드만 담깁니다.
 
+워크플로우는 직접 또는 다른 워크플로우를 통해 자기 자신을 다시 가리키는 Workflow 노드를 포함할 수 있습니다. 해당 노드가 실제로 실행될 때만 재귀 호출이 일어나므로 재귀를 멈추는 분기(branch) 뒤에 배치하세요. 하나의 엔진 프로세스 내에서 단계를 계산하여 `max_workflow_recursion_depth` 단계를 초과하면 실행이 실패하며, "Isolated Execution"으로 설정된 그룹이나 루프는 카운트를 다시 시작합니다. 자세한 내용은 [워크플로우 노드 재귀 깊이](../../guides/configuration.md#workflow-node-recursion-depth-max_workflow_recursion_depth)를 참조하세요.
+
 **배포하기 전에 편집기에서 워크플로우를 저장하세요.** 파라미터 형태는 워크플로우 파일 맨 위의 메타데이터
 헤더에서 읽으며, 이 헤더는 편집기가 저장할 때 작성합니다. 저장된 형태가 없는 워크플로우(Start Flow와 End
 Flow 노드가 없거나, 헤더가 없는 직접 작성한 파일)는 라이브러리 문제로 보고되며 해당 노드는 등록되지 않습니다.
@@ -275,6 +277,14 @@ self._model_access = ModelAccessComponent(
 ```
 
 각 키는 워크플로우 로드를 포함해 값이 할당되는 모든 곳에서 허용되며, 매핑된 선택지로 마이그레이션됩니다. 키는 드롭다운에 표시되지 않으므로, 모델을 폐기하려면 `model_choices`에서 `deprecated_values`로 옮기고 대체 모델을 가리키게 하세요. 매핑된 모든 값은 `model_choices` 중 하나여야 하며 어떤 키도 이미 선택지여서는 안 됩니다. 둘 중 하나라도 어기면 노드가 생성될 때 예외가 발생합니다. 폐기하는 모델이 `default_model`이기도 했다면 같은 수정에서 `default_model`이 대체 모델을 가리키게 하세요. `default_model`은 폐기된 키가 아니라 항상 현재의 선택지를 가리켜야 하며, 그렇지 않으면 컴포넌트가 예외를 발생시킵니다.
+
+저장된 워크플로우는 저장 당시의 드롭다운도 함께 보관합니다. 이러한 워크플로우가 열릴 때 `ModelAccessComponent`는 저장된 드롭다운이 현재 `deprecated_values` 키가 된 모델을 여전히 나열하고 있는지, 그리고 현재 선택지도 아니고 `deprecated_values` 키도 아닌 항목은 나열하지 않는지 확인합니다. 조건이 맞으면 컴포넌트는 노드의 현재 `model_choices`로부터 드롭다운을 다시 빌드하므로, 노드에 별도의 복구 코드를 작성하지 않아도 폐기된 모델이 사라집니다. 엔진은 폐기된 모델의 이름을 밝히는 경고를 로그에 남기고, 노드도 해당 모델 이름을 포함한 "Model list updated" 메시지를 표시하며(모델이 다음에 할당되면 다시 숨겨짐), 저장된 선택 값은 `deprecated_values`의 대체 모델로 이동합니다. 컴포넌트는 이 메시지를 `<parameter name>_model_list_updated`라는 이름의 숨겨진 `ParameterMessage`로 노드 자체에 추가합니다. 워크플로우 파일은 아티스트가 저장하기 전까지는 다시 작성되지 않습니다. 이를 위해 별도의 컨버터를 직접 추가하지 마세요. 따라서 복구 로직이 인식할 수 있도록 폐기된 모델은 반드시 `deprecated_values`로 옮겨야 합니다. 노드가 의도적으로 채운 드롭다운(예: 서드파티 공급자의 목록)은 `model_choices`와 `deprecated_values` 키 외부의 모델을 하나 이상 포함하는 한 그대로 유지됩니다.
+
+`model_choices` 외부의 그 외 다른 저장된 값은 워크플로우가 로드될 때 첫 번째 선택지로 교체됩니다. 노드의 목록이 과거에 개방형(예: 공급자에서 동적으로 가져온 목록)이었다면 저장되었을 수 있는 모든 값을 매핑할 수 없습니다. 대신 그러한 값을 저장된 그대로 유지하려면 `keep_unlisted_values=True`를 전달하세요. 그러면 파라미터는 해당 이름을 표시하는 "Model Not Available" 배지를 보여주고, 기존 선택 게이트(`query_for_denial` / `raise_if_denied` / `selection_denial` / `raise_if_selection_denied`)가 그 이름으로 이를 보고하므로 조용히 다른 모델을 사용하는 대신 해당 모델 이름을 밝히며 실행이 실패합니다. 라이선스 거부를 위해 이미 호출하고 있는 것 외에 `validate_before_workflow_run`이나 `process`에서 추가로 호출할 것은 없습니다. 만약 "Model 'x' is not permitted. ..."처럼 `denial.reason()`을 감싸 자체 메시지를 만들고 있다면 대신 `selection_denial_message()`를 호출하세요. 거부가 라이선스 거부일 때만 해당 라이선스 문구를 포함한 전체 문장을 반환합니다.
+
+드롭다운은 여전히 `model_choices`만 제공하며, `deprecated_values` 키는 여전히 대체 모델로 마이그레이션됩니다.
+
+노드가(예를 들어 드라이버가 연결된 동안) `Options` 트레이트를 제거했다가 나중에 복원하는 경우 `reinstall_options()`를 호출하세요. 파라미터에 이미 있는 `Options` 트레이트를 교체하므로 먼저 제거할 필요가 없습니다.
 
 ##### `model_usage` {: #model_usage }
 

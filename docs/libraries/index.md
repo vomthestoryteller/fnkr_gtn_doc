@@ -4,7 +4,22 @@
 
 설치, 업데이트, 종속성 격리 및 프로세스 격리(process isolation)의 작동 방식에 대한 자세한 내용은 [라이브러리 가이드](../guides/libraries.md)를 참조하세요.
 
-## 문서화된 라이브러리 목록
+## 라이브러리 문서 (Library documentation) {: #library-documentation }
+
+각 노드에 대한 페이지를 포함한 각 라이브러리의 문서는 라이브러리 자체의 `docs/` 폴더에 포함되어 제공됩니다. 엔진 0.110.0부터는 에디터의 **Docs** 패널에 표시되며, 이전 버전의 엔진에서는 GitHub에서 읽을 수 있습니다. 페이지들은 일반 마크다운입니다. Diffusers와 같은 일부 라이브러리는 동일한 폴더에서 빌드된 문서가 이 사이트에도 제공됩니다.
+
+- **[Standard Library](https://github.com/griptape-ai/griptape-nodes-library-standard)**: 에이전트, 텍스트, 이미지, 비디오, 오디오, 리스트, 딕셔너리, JSON, 실행 흐름 등의 기본 노드입니다. 기본으로 설치됩니다.
+    [Docs 폴더](https://github.com/griptape-ai/griptape-nodes-library-standard/tree/main/docs) | [docs/index.md](https://github.com/griptape-ai/griptape-nodes-library-standard/blob/main/docs/index.md) | [이 사이트의 한국어 문서](../nodes/overview.md)
+- **[Diffusers](https://github.com/griptape-ai/griptape-nodes-library-diffusers)**: 모듈형 Diffusers 파이프라인입니다. 개별적으로 연결 가능한 디퓨전 단계들로 미디어 생성 워크플로우를 구축합니다. GPU(CUDA 또는 MPS)가 필요합니다.
+    [이 사이트의 문서](diffusers/index.md) | [Docs 폴더](https://github.com/griptape-ai/griptape-nodes-library-diffusers/tree/main/docs)
+- **[Nuke](https://github.com/griptape-ai/griptape-nodes-library-nuke)**: 캔버스에서 헤드리스(headless)로 `.nk` 스크립트를 실행하고 워크플로우를 버전 관리되는 Nuke 기즈모(gizmo)로 게시합니다. 로컬 Foundry Nuke 설치 및 라이선스가 필요합니다.
+    [Docs 폴더](https://github.com/griptape-ai/griptape-nodes-library-nuke/tree/main/docs) | [docs/index.md](https://github.com/griptape-ai/griptape-nodes-library-nuke/blob/main/docs/index.md) | [이 사이트의 한국어 문서](nuke/index.md)
+- **[OpenColorIO](https://github.com/griptape-ai/griptape-nodes-library-opencolorio)**: 영화, VFX 및 애니메이션 파이프라인의 표준인 OCIO 설정을 사용한 색상 관리입니다. OCIO 설정이 필요합니다.
+    [Docs 폴더](https://github.com/griptape-ai/griptape-nodes-library-opencolorio/tree/main/docs) | [docs/index.md](https://github.com/griptape-ai/griptape-nodes-library-opencolorio/blob/main/docs/index.md) | [이 사이트의 한국어 문서](opencolorio/index.md)
+- **[OpenEXR](https://github.com/griptape-ai/griptape-nodes-library-openexr)**: VFX 및 HDR 이미지 워크플로우를 위한 OpenEXR 파일 및 프레임 시퀀스의 읽기, 검사, 표시 및 저장입니다. 엔진 0.104.0 이상이 필요합니다.
+    [Docs 폴더](https://github.com/griptape-ai/griptape-nodes-library-openexr/tree/main/docs) | [docs/index.md](https://github.com/griptape-ai/griptape-nodes-library-openexr/blob/main/docs/index.md) | [이 사이트의 한국어 문서](openexr/index.md)
+
+## 문서화된 라이브러리 목록 {: #documented-libraries }
 
 | 라이브러리 | 노드 수 | 용도 | 요구 사항 |
 | --- | --- | --- | --- |

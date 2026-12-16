@@ -41,9 +41,8 @@ Griptape Nodes Desktop에는 에디터의 **Settings** 메뉴에서 접근하는
 **Additional Libraries**는 기본 제공 라이브러리와 함께 선택적 노드 라이브러리를 설치합니다:
 
 - **Install Griptape Nodes Diffusers Library** — Diffusers를 사용한 미디어 생성. 고성능 머신이 필요하며 일부 모델은 CUDA가 지원되는 NVIDIA GPU가 필요합니다.
-- **Install Griptape Cloud Library** — Griptape Cloud 서비스용 노드.
 
-둘 다 나중에 **Manage → Library Management**에서도 설치할 수 있습니다. [라이브러리](../libraries.md)를 참조하세요.
+나중에 **Manage → Library Management**에서도 설치할 수 있습니다. [라이브러리](../libraries.md)를 참조하세요.
 
 이 섹션의 항목은 **Apply Changes**를 클릭할 때까지 적용되지 않으며, 클릭 시 엔진이 중지되고 재구성된 후 다시 시작됩니다. 먼저 워크플로우를 저장하세요.
 

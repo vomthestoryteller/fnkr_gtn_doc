@@ -131,6 +131,24 @@ def frames_to_video_artifact(frames: list, fps: int = 30, video_format: str = "m
 - `filename` 파라미터는 기본 파일 이름이며, 상황의 매크로에 의해 변환됩니다
 - 상황(예: "save_node_output")이 최종 경로와 충돌 동작을 결정합니다
 
+### 파일을 저장한 노드 이름 지정하기 (Naming the Node That Saved a File) {: #naming-the-node-that-saved-a-file }
+
+`ProjectFileParameter.build_file()`을 통해 저장된 파일에는 파일을 저장한 노드, 그 라이브러리 및 라이브러리 버전이 표시되므로 프로비넌스 레코드([프로비넌스 설정](../../guides/projects/customization.md#provenance-settings) 참조)가 올바른 노드를 기록합니다. `ProjectFileDestination.from_situation()`을 직접 호출할 때도 동일하게 작동하도록 `producing_node`를 전달하세요:
+
+```python
+from griptape_nodes.retained_mode.file_metadata.provenance import ProducingNodeIdentity
+
+dest = ProjectFileDestination.from_situation(
+    filename="video.mp4",
+    situation="save_node_output",
+    producing_node=ProducingNodeIdentity(name=self.name, node_type=type(self).__name__),
+)
+```
+
+이를 생략하면 레코드는 실행 중인 노드로부터 노드를 추정하며 추정했다는 사실을 기록합니다. 여러 노드가 동시에 실행될 때는 이 추정이 잘못된 노드를 가리킬 수 있습니다.
+
+엔진 자체는 프로비넌스를 기록하지 않습니다. 애플리케이션이 `EventManager.set_artifact_capture_hook`으로 아티팩트 캡처 훅을 설치하여 이를 추가하며, 프로토콜은 `retained_mode/managers/artifact_capture.py`에 문서화되어 있습니다. 훅이 설치되지 않은 상태에서는 저장 작업이 전달하는 프로비넌스 정보가 무시됩니다.
+
 ### 스레드 또는 스레드 풀에서 저장하기 (Saving from a Thread or Thread Pool) {: #saving-from-a-thread-or-thread-pool }
 
 `{outputs}` 같은 매크로는 노드가 속한 워크플로우를 기준으로 해석됩니다. `File`, `FileDestination`, `Directory`, `FileSequence`는 자신이 만들어진 워크플로우를 유지하므로 어떤 스레드에서든 그곳에 기록합니다. `ProjectFileParameter.build_file()`과 다른 파라미터 빌더는 `threading.Thread`나 `ThreadPoolExecutor` 작업 안을 포함해 어디에서 호출하든 노드의 워크플로우를 기준으로 만듭니다.

@@ -4,6 +4,8 @@
 
 이 페이지에서는 사용자의 컴퓨터를 **워크스테이션 (workstation)**, 다른 컴퓨터를 **원격 컴퓨터 (remote computer)**라고 부릅니다. 각 컴퓨터는 자체 Griptape Nodes 엔진을 실행합니다.
 
+Griptape Cloud를 통한 단계별 설정 방법은 [Griptape Cloud를 통해 원격 엔진에서 라이브러리 실행하기](remote_engine_through_cloud.md)를 참조하세요. 이 페이지에서는 작동 원리와 각 설정의 역할을 설명합니다.
+
 ## 작동 방식 (How it works) {: #how-it-works }
 
 일부 라이브러리는 **워커 (worker)**라는 별도의 프로세스에서 노드를 실행합니다. 일반적으로 엔진이 워크스테이션에서 이 워커를 시작합니다. 라이브러리를 원격 컴퓨터로 보내도록 설정하면, 사용자의 엔진이 원격 엔진에 워커를 대신 시작하도록 요청합니다. 원격 엔진이 워커를 실행하고 워커가 수행하는 모든 것을 사용자의 엔진으로 전달하므로, 워크플로우는 평소와 똑같이 실행됩니다. 연결되는 것은 두 엔진뿐이며, 워커는 원격 엔진 외에는 어디에도 연결하지 않습니다.
@@ -19,9 +21,11 @@
 - **공유 작업 공간.** 두 컴퓨터가 예를 들어 공유 네트워크 드라이브의 같은 작업 공간 폴더를 열어야 합니다. 파일은 엔진 간에 전송되지 않으며, 각 엔진이 공유 폴더를 읽고 씁니다.
 - **같은 엔진 레지스트리.** 두 엔진이 같은 `GT_CLOUD_BASE_URL`을 사용해야 합니다.
 - **원격 컴퓨터의 인증 정보.** 원격 엔진은 다른 엔진과 마찬가지로 `GRIPTAPE_NODES_LICENSE` 또는 `GT_CLOUD_API_KEY`에 있는 자체 Griptape Nodes 라이선스 또는 Griptape Cloud API 키로 실행됩니다. 그곳에서 실행되는 사용자의 노드는 해당 라이선스를 사용하지 않습니다. [노드는 사용자의 라이선스로 실행됩니다](#your-nodes-run-on-your-license)를 참조하세요.
-- **연결 방법.** 워크스테이션이 네트워크를 통해 원격 컴퓨터에 접근할 수 있거나, 두 엔진이 모두 Griptape Cloud에 연결되어야 합니다. 2단계를 참조하세요.
+- **연결 방법.** 워크스테이션이 네트워크를 통해 원격 컴퓨터에 접근할 수 있거나, 두 엔진이 모두 Griptape Cloud에 연결되어야 합니다. [원격 엔진에 접속 가능하게 만들기](#make-the-remote-engine-reachable)를 참조하세요.
+- **원격 엔진은 `gtn`으로 실행.** Griptape Nodes Desktop은 자체 엔진의 전송(transport) 설정을 직접 지정하여 구성 파일을 덮어쓰므로, Desktop으로 시작된 원격 엔진은 아래 설정을 무시합니다.
+- **두 컴퓨터 모두에 모델 설치.** 워크스테이션은 노드를 보내기 전에 자체 캐시에서 노드의 Hugging Face 모델을 확인하며, 원격 엔진은 자체 캐시에서 모델을 로드합니다. 두 컴퓨터 모두에 각 모델을 다운로드하거나 양쪽 모두 하나의 공유 `HF_HOME`을 가리키도록 설정하세요.
 
-## 1단계: 원격 엔진의 ID 찾기 (Step 1: Find the remote engine's ID) {: #step-1-find-the-remote-engines-id }
+## 원격 엔진의 ID 찾기 (Find the remote engine's ID) {: #find-the-remote-engines-id }
 
 원격 컴퓨터에서 다음을 실행합니다.
 
@@ -33,7 +37,7 @@ gtn self info
 
 ID는 엔진이 재시작되어도 그대로 유지됩니다. 엔진의 데이터 디렉터리를 삭제하거나 `GTN_ENGINE_ID`를 다른 ID로 설정한 경우에만 바뀝니다.
 
-## 2단계: 원격 엔진에 접속 가능하게 만들기 (Step 2: Make the remote engine reachable) {: #step-2-make-the-remote-engine-reachable }
+## 원격 엔진에 접속 가능하게 만들기 (Make the remote engine reachable) {: #make-the-remote-engine-reachable }
 
 워크스테이션은 원격 엔진이 설정된 방식에 따라 연결 방법을 선택합니다.
 
@@ -74,17 +78,17 @@ ID는 엔진이 재시작되어도 그대로 유지됩니다. 엔진의 데이�
 
 - 원격 컴퓨터에서 `advertise_url`을 설정하지 마세요.
 - 두 엔진 모두 `websocket_api` 트랜스포트가 켜져 있는지 확인하세요. [트랜스포트](transports.md)를 참조하세요.
-- 두 엔진을 같은 종류의 인증 정보로 Griptape Cloud에 연결하세요. 둘 다 Griptape Nodes 라이선스를 사용하거나, 둘 다 조직의 키와 같은 동일한 Griptape Cloud API 키를 사용해야 합니다. 라이선스로 연결된 엔진은 API 키로 연결된 엔진을 찾을 수 없으며, 반대의 경우도 마찬가지입니다.
+- 동일한 조직의 인증 정보로 두 엔진을 Griptape Cloud에 연결하세요. 둘 다 Griptape Nodes 라이선스를 사용하거나, 둘 다 Griptape Cloud API 키를 사용해야 합니다. 두 API 키가 꼭 동일한 키일 필요는 없습니다. Desktop에 로그인하면 해당 키는 Desktop에서 선택된 조직에 속합니다. 라이선스로 연결된 엔진은 API 키로 연결된 엔진을 찾을 수 없으며, 반대의 경우도 마찬가지입니다.
 
-## 3단계: 라이브러리를 원격 컴퓨터로 보내기 (Step 3: Send a library to the remote computer) {: #step-3-send-a-library-to-the-remote-computer }
+## 라이브러리를 원격 컴퓨터로 보내기 (Send a library to the remote computer) {: #send-a-library-to-the-remote-computer }
 
-**워크스테이션**의 `griptape_nodes_config.json`에서 `distributed_execution.library_engines`에 라이브러리를 추가하고, 1단계의 원격 엔진 ID와 짝지으세요.
+**워크스테이션**의 `griptape_nodes_config.json`에서 `distributed_execution.library_engines`에 라이브러리를 추가하고, 원격 엔진의 ID와 짝지으세요.
 
 ```json
 {
   "distributed_execution": {
     "library_engines": {
-      "Griptape Nodes Diffusers Library": "3f2c8e1a-5b7d-4c9e-a0f1-2b3c4d5e6f70"
+      "Griptape Modular Diffusion Nodes Library": "3f2c8e1a-5b7d-4c9e-a0f1-2b3c4d5e6f70"
     }
   }
 }
@@ -94,13 +98,13 @@ ID는 엔진이 재시작되어도 그대로 유지됩니다. 엔진의 데이�
 - 환경 변수가 아니라 구성 파일에 설정하세요. 환경 변수 이름은 소문자로 변환되므로 라이브러리 이름이 바뀝니다.
 - 여러 라이브러리를 각각의 엔진 ID와 함께 나열할 수 있습니다. 나열하지 않은 라이브러리는 평소처럼 워크스테이션에서 실행됩니다.
 
-## 4단계: 라이브러리를 로드하고 워크플로우 실행하기 (Step 4: Load the library and run your workflow) {: #step-4-load-the-library-and-run-your-workflow }
+## 라이브러리를 로드하고 워크플로우 실행하기 (Load the library and run your workflow) {: #load-the-library-and-run-your-workflow }
 
 엔진이 라이브러리를 로드할 때 원격 컴퓨터에 라이브러리의 워커를 시작하도록 요청합니다. 라이브러리에 로드할 큰 의존성이 있으면 시간이 걸릴 수 있습니다. 워커가 준비되기 전에 해당 라이브러리의 노드를 실행하면, 노드는 `worker.library_load_timeout_s`까지 워커를 기다립니다.
 
 그런 다음 평소처럼 워크플로우를 실행하세요. 라이브러리의 노드가 원격 컴퓨터에서 실행되고 결과가 에디터로 돌아옵니다.
 
-`distributed_execution.library_engines`의 변경 사항은 해당 라이브러리의 워커가 다음에 시작될 때, 예를 들어 라이브러리를 다시 로드한 후에 적용됩니다.
+`distributed_execution.library_engines`의 변경 사항은 해당 라이브러리의 워커가 다음에 시작될 때(에디터에서 **Refresh Libraries**를 실행하거나 엔진을 재시작한 후) 적용됩니다.
 
 ## 하나의 원격 컴퓨터를 여러 사람이 공유하기 (Sharing one remote computer between people) {: #sharing-one-remote-computer-between-people }
 
@@ -149,7 +153,7 @@ ID는 엔진이 재시작되어도 그대로 유지됩니다. 엔진의 데이�
 - **신뢰할 수 있는 원격 컴퓨터만 사용하세요.** 그곳에서 실행되는 노드는 워크스테이션을 대신해 동작하므로 사용자의 시크릿과 작업 공간 파일을 읽을 수 있고 사용자의 엔진처럼 동작합니다. 따라서 원격 컴퓨터, 그 Griptape Nodes 포트에 연결할 수 있는 모든 사람, 그리고 이를 공유하는 다른 사람들처럼 그곳에서 노드를 실행하는 모든 사람을 신뢰해야 합니다. 팀만 접근할 수 있는 네트워크에 두세요.
 - **두 컴퓨터가 서로를 위해 라이브러리를 실행할 수 있습니다.** 워크스테이션이 원격 컴퓨터에 라이브러리를 보내는 동시에 원격 컴퓨터가 다른 라이브러리를 워크스테이션에 보낼 수 있으며, 어느 쪽이 먼저 연결했는지는 상관없습니다.
 - **원격 컴퓨터의 주소가 바뀌면** 워크스테이션이 원격 엔진을 다시 조회하도록 워크스테이션에서 Griptape Nodes를 재시작하세요.
-- **컴퓨터 간에 하나의 구성 파일을 공유할 수 있습니다.** 엔진 자신의 ID와 함께 나열된 라이브러리는 해당 엔진에서 실행됩니다. 따라서 작업 공간을 공유하는 컴퓨터는 그 `griptape_nodes_config.json`도 공유할 수 있습니다. 원격 컴퓨터는 자신의 라이브러리를 직접 실행하고, 워크스테이션은 그것을 원격 컴퓨터로 보냅니다.
+- **프로젝트를 통해 `library_engines`를 공유할 수 있습니다.** 엔진 자신의 ID와 함께 나열된 라이브러리는 해당 엔진에서 실행됩니다. 따라서 동일한 프로젝트를 여는 컴퓨터들은 해당 `griptape-nodes-project.yml` 옆의 `griptape_nodes_config.json`을 공유할 수 있습니다. 원격 컴퓨터는 자신의 라이브러리를 직접 실행하고, 워크스테이션은 그것을 원격 컴퓨터로 보냅니다. 두 엔진 모두 프로젝트가 열려 있는 동안에만 해당 파일을 읽습니다. 단, 전송(transport) 설정은 이 파일에 넣지 마세요. 프로젝트 구성은 각 컴퓨터의 자체 구성을 덮어쓰므로 하나의 `host` 또는 `advertise_url`이 양쪽 모두에 적용됩니다.
 
 ## 문제 해결 (Troubleshooting) {: #troubleshooting }
 
@@ -157,7 +161,7 @@ ID는 엔진이 재시작되어도 그대로 유지됩니다. 엔진의 데이�
 
 | 오류 메시지                                                                         | 해결 방법                                                                                                                                                                                                                                                      |
 | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Failed because the engine registry has no engine with that ID                       | `distributed_execution.library_engines`의 엔진 ID를 원격 컴퓨터의 `gtn self info`와 대조하고, 두 엔진이 같은 `GT_CLOUD_BASE_URL`을 사용하는지 확인하세요. Griptape Cloud를 통하는 경우 두 엔진이 같은 종류의 인증 정보를 사용하는지도 확인하세요.            |
+| Failed because the engine registry has no engine with that ID                       | `distributed_execution.library_engines`의 엔진 ID를 원격 컴퓨터의 `gtn self info`와 대조하고, 두 엔진이 같은 `GT_CLOUD_BASE_URL`을 사용하는지 확인하세요. Griptape Cloud를 통하는 경우 두 엔진이 동일한 조직의 같은 종류의 인증 정보를 사용하는지도 확인하세요. |
 | Engine ... is not running: it stopped reporting to the engine registry              | 원격 컴퓨터에서 Griptape Nodes를 시작하세요.                                                                                                                                                                                                                   |
 | Both engines must run the same engine version                                       | 두 컴퓨터가 같은 버전을 실행하도록 Griptape Nodes를 업데이트하세요.                                                                                                                                                                                            |
 | the library is not installed on it                                                  | 원격 컴퓨터에 라이브러리를 설치하세요.                                                                                                                                                                                                                         |
@@ -166,7 +170,9 @@ ID는 엔진이 재시작되어도 그대로 유지됩니다. 엔진의 데이�
 | cannot be reached from this engine: it publishes no address for a direct connection | 원격 컴퓨터에 `advertise_url`을 설정하거나 두 엔진을 Griptape Cloud에 연결하세요. 메시지의 끝에 어느 쪽이 Griptape Cloud에 연결되어 있지 않은지 나옵니다.                                                                                                       |
 | advertise_url must look like ws://host:port, with no path                           | 원격 컴퓨터의 `advertise_url`을 수정하세요.                                                                                                                                                                                                                    |
 | Failed to connect                                                                   | `advertise_url`이 워크스테이션이 접근할 수 있는 주소를 가리키는지, 원격 컴퓨터의 방화벽이 해당 포트를 허용하는지 확인하세요.                                                                                                                                   |
-| did not answer within ... seconds                                                   | 원격 엔진이 실행 중이며 접근 가능한지 확인하세요. 두 엔진이 같은 ID로 연결해야 한다는 내용이 메시지에 추가되어 있으면, 두 엔진 모두 Griptape Nodes 라이선스로 연결하거나 둘 다 같은 Griptape Cloud API 키로 연결하세요.                                          |
+| did not answer within ... seconds                                                   | 원격 엔진이 실행 중이며 접근 가능한지 확인하세요. 두 엔진이 같은 ID로 연결해야 한다는 내용이 메시지에 추가되어 있으면, 동일한 조직의 Griptape Nodes 라이선스로 두 엔진을 연결하거나 둘 다 Griptape Cloud API 키로 연결하세요.                                     |
 | stopped while starting up                                                           | 원격 엔진의 로그에 자세한 내용이 있으며, 주로 설치에 실패한 의존성이 원인입니다.                                                                                                                                                                               |
 | the most its distributed_execution.max_workers setting allows                       | 원격 컴퓨터의 `distributed_execution.max_workers`를 늘리거나, 사용하는 사람이 줄어들 때까지 기다리세요.                                                                                                                                                         |
 | is not holding itself for engine ...'s run now                                      | 노드가 원격 컴퓨터에서 시작되기 전에 사용자의 실행이 끝났거나 취소되었습니다. 워크플로우를 다시 실행하세요.                                                                                                                                                    |
+| no project registered on this machine has that id                                   | 워크스테이션의 현재 프로젝트가 원격 엔진에 등록되어 있지 않습니다. 원격 컴퓨터가 읽을 수 있는 경로를 사용하여, 원격 컴퓨터의 `gtn config list`에 표시되는 구성 파일의 `projects_to_register`에 해당 프로젝트 또는 프로젝트가 담긴 폴더를 추가하세요.                |
+| Model '...' not found in available models!, or not in the local HF cache            | 모델이 워크스테이션의 Hugging Face 캐시에 없습니다. 원격 컴퓨터뿐만 아니라 워크스테이션에도 다운로드하거나 양쪽 모두 하나의 공유 `HF_HOME`을 가리키도록 설정하세요.                                                                                            |

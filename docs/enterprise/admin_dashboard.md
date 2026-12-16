@@ -343,10 +343,36 @@ Permission Editor에서는 라이선스 키가 수행할 수 있는 작업을 �
 | **Models** | Use model families | 특정 제품군(예: Claude 4, GPT-4)의 모델. 공급자와 동일한 필터링 및 차단 적용 | 특정 제품군 |
 | **Models** | Use specific models | ID별 개별 모델. 동일한 필터링 및 차단 적용 | 특정 모델 |
 | **Video** | Use video codecs | 코덱별 비디오 읽기 및 쓰기(예: `h264`, `hevc`, `prores`) | 특정 코덱 |
+| **Provenance** | Record image provenance, Record video provenance, Record audio provenance | 저장된 각 이미지, 비디오 또는 오디오 파일이 생성 방식에 대해 기록하는 내용. 이 행들에는 고유한 선택지가 있습니다([프로비넌스](#provenance) 참조). | 범위 지정 불가 |
 
 동일한 라이선스 키에 적용되는 다른 템플릿이나 액세스 그룹과 설정이 충돌하는 경우 충돌하는 템플릿과 키 이름을 표시하는 경고가 해당 행에 나타납니다. 예를 들어 이 템플릿에서는 허용하지만 할당된 그룹 템플릿에서는 거부하는 기능이 있을 수 있습니다. 거부(Deny)가 항상 허용보다 우선합니다.
 
 ![기본 자세, 할당 및 권한 목록을 보여주는 빌더 템플릿](../assets/img/enterprise/admin_dashboard-permission_builder.png)
+
+#### 프로비넌스 (Provenance) {: #provenance }
+
+!!! note "포함된 플랜 안내"
+
+    **Provenance** 행은 권한 템플릿을 생성하고 편집할 수 있는 Enterprise 플랜용입니다. Professional에도 [아티팩트 프로비넌스](../guides/provenance.md)가 포함되어 있지만, **Manage Projects**의 **Provenance** 카드에서 프로젝트별로 설정합니다([프로비넌스](../guides/projects/gui_guide.md#provenance) 참조).
+
+[아티팩트 프로비넌스](../guides/provenance.md)가 포함된 플랜에서는 노드가 Griptape Nodes를 통해 저장하는 각 아티팩트에 대해 기본적으로 전체 워크플로우를 담는 프로비넌스 레코드가 생성됩니다. 현재는 이미지, 비디오 및 오디오가 대상입니다([레코드가 기록되는 대상](../guides/provenance.md#what-gets-a-record) 참조). **Provenance** 행을 사용하면 더 적은 정보를 기록하도록 설정할 수 있습니다. 파일 종류마다 하나의 행(**Record image provenance**, **Record video provenance**, **Record audio provenance**)이 있으며 각각 세 가지 선택지가 있습니다:
+
+- **Full workflow:** 각 파일을 만든 노드와 그 설정, 원본 파일들, 그리고 전체 워크플로우를 기록합니다. 플랜과 프로젝트가 설정한 대로 레코드를 유지하며 템플릿에는 아무것도 추가하지 않습니다.
+- **Producing node only:** 노드, 설정, 원본 파일들은 기록하지만 워크플로우는 제외합니다.
+- **Off:** 이 종류의 파일에 대해서는 아무것도 기록하지 않습니다.
+
+![이미지 프로비넌스는 Producing node only로, 비디오 및 오디오는 Full workflow로 설정된 Provenance 카테고리](../assets/img/enterprise/admin_dashboard-permission_editor-provenance.png)
+
+이 행들은 **Full workflow**에서 시작하며 수준을 낮추기만 할 수 있습니다:
+
+- **허용(Allow)은 없습니다.** 프로비넌스는 플랜과 함께 제공되며, 프로비넌스가 포함되지 않은 플랜에서는 어떤 템플릿으로도 이를 켤 수 없습니다.
+- **Production (Deny All)은 이를 끄지 않습니다.** **Production (Deny All)**로 설정된 템플릿도 플랜이 설정한 대로 프로비넌스를 유지합니다. 기록을 중단하려면 행을 **Off**로 설정하세요.
+- **제한은 누적됩니다.** 여러 템플릿이 동일한 라이선스 키에 적용되는 경우 각 파일 종류에 대해 가장 낮은 선택지가 우선합니다. 한 템플릿에서 **Producing node only**이고 다른 템플릿에서 **Off**이면 **Off**가 됩니다.
+- **프로젝트에서는 이를 변경할 수 없습니다.** 어느 행이든 **Full workflow**보다 낮게 설정되면 프로젝트 자체의 [프로비넌스 설정](../guides/projects/customization.md#provenance-settings)은 무시되고 모든 파일 종류가 **Full workflow**에서 시작합니다. 0.x 템플릿을 사용하는 프로젝트처럼 레코드를 저장할 위치가 없는 프로젝트는 레코드가 필요한 파일을 저장할 수 없게 됩니다. 모든 행이 **Full workflow**인 경우에는 템플릿이 아무것도 추가하지 않으며 각 프로젝트의 설정이 적용됩니다.
+
+세 행을 모두 **Off**로 설정하면 프로비넌스 레코드 기록이 중단됩니다. **Project-scoped**(프로젝트 범위) 템플릿은 엔진이 해당 프로젝트 또는 이를 상속받는 프로젝트에서 작업하는 동안에만 프로비넌스를 제한합니다. 이 경우에도 모든 프로젝트의 자체 설정은 무시되므로, 범위 밖의 프로젝트는 **Full workflow**로 기록합니다.
+
+레코드가 제한된 저장 작업도 파일 자체는 정상적으로 저장합니다. 레코드만 더 작아지거나 생략됩니다.
 
 #### 컴파일된 Cedar 정책 {: #compiled-cedar }
 

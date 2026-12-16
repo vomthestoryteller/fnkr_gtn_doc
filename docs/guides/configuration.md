@@ -40,7 +40,7 @@ Griptape Nodes는 특정 검색 순서를 사용하여 환경 변수 및 구성 
         1. **내장 기본값 (Built-in defaults)** — 애플리케이션에 내장된 기본값.
         1. **사용자 구성 (User config)** — `~/.config/griptape_nodes/griptape_nodes_config.json`. 이 머신의 전역 설정.
         1. **프로젝트 인접 구성 (Project-adjacent config)** — `<project_dir>/griptape_nodes_config.json`. 프로젝트가 활성화 상태로 설정될 때 로드됩니다. 프로젝트 파일과 함께 공유 기본값을 배포하는 데 사용합니다.
-        1. **작업 공간 구성 (Workspace config)** — `<workspace_dir>/griptape_nodes_config.json`. 작업 공간이 확인(resolved)된 후 로드됩니다. 공유 프로젝트 구성보다 우선하는 사용자별 오버라이드에 사용합니다. 작업 공간 디렉터리가 프로젝트 디렉터리와 같으면 이 파일은 프로젝트 인접 구성과 동일하며 두 번 로드되지 않습니다.
+        1. **작업 공간 구성 (Workspace config)** — `<workspace_dir>/griptape_nodes_config.json`. 프로젝트가 활성 상태인 동안, 해당 프로젝트의 작업 공간이 확인(resolved)된 후 로드됩니다. 활성 프로젝트가 없으면 사용자 구성과 환경 변수만 적용됩니다. 공유 프로젝트 구성보다 우선하는 사용자별 오버라이드에 사용합니다. 작업 공간 디렉터리가 프로젝트 디렉터리와 같으면 이 파일은 프로젝트 인접 구성과 동일하며 두 번 로드되지 않습니다.
         1. **프로젝트별 작업 공간 오버라이드 (Per-project workspace override)** — 활성 프로젝트의 경로가 사용자 구성의 `project_workspaces` 매핑에 있는 키와 일치할 때 해당 작업 공간 디렉터리가 적용됩니다. 이는 `workspace_directory`만 설정하여 위의 구성 파일의 모든 값을 오버라이드합니다. 이를 담고 있는 파일이 없으므로 `gtn self info`에서 `runtime` 레이어로 나타나며, 활성화되어 있는 동안에는 `workspace_directory`에 대한 설정 편집으로 이를 변경할 수 없습니다. 프로젝트 템플릿 자체의 `workspace_dir` 및 상위 프로젝트에서 상속된 작업 공간도 동일한 방식으로 적용됩니다. 이 중 아무것도 선언하지 않은 프로젝트를 열면 사용자 구성에 이미 지정된 값이 고정되며, 이는 여전히 사용자 구성으로 보고되고 편집 가능한 상태로 유지되어 다음에 프로젝트를 열 때 적용됩니다. 자세한 내용은 [작업 공간](projects/workspace.md#per-project-workspace-overrides)을 참조하세요.
         1. **환경 변수 (Environment variables)** — `GTN_CONFIG_*` 접두사(가장 높은 우선순위). 아래를 참조하세요.
     - **오버라이드 우선순위:** 나중에 로드된 파일의 설정이 이전에 로드된 파일의 설정을 오버라이드합니다.
@@ -204,6 +204,22 @@ GTN_CONFIG_DISCOVERY_MAX_DEPTH=20 gtn   # 더 깊게 중첩된 레이아웃 검�
 ```
 
 값 `0`은 최상위 디렉터리만 검색합니다(하위 디렉터리 없음).
+
+### 워크플로우 노드 재귀 깊이 (`max_workflow_recursion_depth`) {: #workflow-node-recursion-depth-max_workflow_recursion_depth }
+
+Workflow 노드는 플로우 내부에서 저장된 워크플로우를 실행합니다. 해당 저장된 워크플로우는 분기(branch) 등으로 재귀를 멈추는 조건이 있는 한, 직접 또는 다른 워크플로우를 통해 자기 자신을 다시 가리키는 Workflow 노드를 포함할 수 있습니다. `max_workflow_recursion_depth` 설정은 워크플로우가 자기 자신 내부에서 실행될 수 있는 최대 횟수를 제한합니다. 이를 초과하면 워크플로우 이름과 이 설정을 알려주는 오류와 함께 실행이 실패합니다. 기본값은 **10**이고 최솟값은 **1**입니다. 구성 파일에서 1 미만의 정수는 1로 처리되며, 정수가 아닌 값은 경고와 함께 무시되고 기본값이 사용됩니다. 환경 변수에서는 1 미만의 값이 경고와 함께 무시되고 구성된 값이 사용됩니다.
+
+이 한도는 엔진의 한 번의 실행 내에서의 단계(level)를 계산합니다. "Isolated Execution"으로 설정된 그룹이나 루프는 실행될 때마다 새 프로세스를 시작하므로 그 내부에서는 카운트가 0부터 다시 시작됩니다. "Isolated Execution in a worker" 베타 기능이 켜져 있으면 카운트가 그대로 이어집니다.
+
+각 단계는 워크플로우의 전체 복사본을 실행하므로 한도를 크게 높이면 메모리와 시간이 소모됩니다. 워크플로우에 필요한 가장 작은 값을 선택하세요.
+
+이 설정은 재귀가 얼마나 깊이 들어가는지를 제한할 뿐 전체 작업량을 제한하지는 않습니다. 모든 항목을 한 번에 실행하도록 설정된 루프에서는 모든 단계의 모든 반복이 동시에 시작되므로, 작업량은 루프당 항목 수의 깊이(depth) 거듭제곱으로 증가합니다. 재귀가 이러한 루프를 거치는 경우 설정을 신중하게 높이세요.
+
+일반 설정이므로 모든 구성 파일에서 설정하거나 `GTN_CONFIG_MAX_WORKFLOW_RECURSION_DEPTH` 환경 변수로 오버라이드할 수 있습니다:
+
+```bash
+GTN_CONFIG_MAX_WORKFLOW_RECURSION_DEPTH=20 gtn   # 더 깊은 재귀 허용
+```
 
 ## 다른 컴퓨터에서 라이브러리 노드 실행하기 (Running a Library's Nodes on Another Computer) {: #running-a-librarys-nodes-on-another-computer }
 

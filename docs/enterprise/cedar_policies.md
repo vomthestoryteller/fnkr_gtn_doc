@@ -22,6 +22,8 @@ Cedar는 여러 템플릿을 결합할 때 다음 두 가지 규칙을 따릅니
 1. 일치하는 `permit` 문 중 하나 이상이 작업을 허용해야 합니다.
 1. 일치하는 `forbid` 문은 다른 템플릿의 `permit`을 포함하여 모든 `permit`보다 우선합니다.
 
+`RecordArtifactProvenance`는 첫 번째 규칙의 예외로, 템플릿의 `permit`이 필요하지 않습니다. [프로비넌스](#provenance)를 참조하세요.
+
 빌더는 다음 Cedar 패턴을 생성합니다.
 
 - **Exploration (Allow all)**은 `permit(principal, action, resource);`로 시작한 후 예외에 대한 `forbid` 문을 추가합니다.
@@ -29,7 +31,7 @@ Cedar는 여러 템플릿을 결합할 때 다음 두 가지 규칙을 따릅니
 
 !!! warning "기본 거부와 강제 차단"
 
-    Cedar는 하나 이상의 문이 작업을 허용하지 않으면 해당 작업을 거부합니다. 따라서 `forbid` 문만 있는 정책 집합은 해당 문과 일치하는 작업만이 아니라 모든 작업을 거부합니다. 차단 목록을 만들려면 `forbid` 문과 함께 모든 항목을 허용하는 `permit`을 사용하세요.
+    Cedar는 하나 이상의 문이 작업을 허용하지 않으면 해당 작업을 거부합니다. 따라서 `forbid` 문만 있는 정책 집합은 해당 문과 일치하는 작업만이 아니라 `RecordArtifactProvenance`([프로비넌스](#provenance) 참조)를 제외한 모든 작업을 거부합니다. 차단 목록을 만들려면 `forbid` 문과 함께 모든 항목을 허용하는 `permit`을 사용하세요.
 
     ```cedar
     permit(principal, action, resource);
@@ -54,6 +56,8 @@ Cedar는 여러 템플릿을 결합할 때 다음 두 가지 규칙을 따릅니
 | `Action::"InvokeModel"` | 노드가 모델을 호출할 때 | `Model` | 호출이 실패합니다. |
 | `Action::"ReadVideoCodec"` | 비디오를 읽으려고 할 때 및 선택기가 생성될 때 | `VideoCodec` | 읽기가 거부되거나 코덱이 필터링됩니다. |
 | `Action::"WriteVideoCodec"` | 비디오를 쓰려고 할 때 및 선택기가 생성될 때 | `VideoCodec` | 쓰기가 거부되거나 코덱이 필터링됩니다. |
+| `Action::"RecordArtifactProvenance"` | 노드가 프로비넌스 레코드가 생성되는 파일을 저장하려 할 때(각 캡처 수준마다 한 번씩) | `Artifact` | 파일의 프로비넌스 레코드가 더 적은 내용을 담거나 기록되지 않습니다. 파일 자체는 여전히 저장됩니다. [프로비넌스](#provenance)를 참조하세요. |
+| `Action::"InvokeMCPTool"` | MCP 클라이언트가 Griptape Nodes의 MCP 서버에서 도구를 호출할 때(배치의 각 요청마다 한 번씩) | `MCPTool` | 정책의 사유와 함께 호출이 실패합니다. 배치에서는 해당 요청만 실패합니다. |
 
 ## 리소스 속성 (Resource attributes) {: #resource-attributes }
 
@@ -102,6 +106,33 @@ Cedar는 여러 템플릿을 결합할 때 다음 두 가지 규칙을 따릅니
 | `id` | string | 항상 존재합니다. 확인된 코덱 이름입니다(예: `h264`, `hevc`). |
 | `container_format` | string | 컨테이너를 알 수 있는 경우에 존재합니다(예: `mp4`, `mov`). |
 
+### `Artifact`
+
+노드가 저장하려는 파일이며, 바이트가 기록되기 전에 확인됩니다.
+
+| 속성 | 유형 | 존재 조건 |
+| --- | --- | --- |
+| `capture_policy` | string | 항상 존재합니다. 확인 중인 캡처 수준입니다(`producing_node_only` 또는 `full_workflow_snapshot`). |
+| `artifact_type` | string | Griptape Nodes가 확인하는 모든 저장 작업에 존재합니다. 스키마에서는 선택 사항으로 표시하므로 `has`로 보호하세요. |
+
+`artifact_type`은 파일 종류(`image`, `video` 또는 `audio`)입니다.
+
+### `MCPTool`
+
+Griptape Nodes의 MCP 서버에 있는 도구이며, 에디터의 채팅 에이전트와 Claude Code 또는 Cursor 같은 외부 클라이언트 등 모든 호출자에 대해 확인됩니다. 사용자가 **Settings > MCP Servers** 아래에 추가한 MCP 서버의 도구는 직접 연결되므로 확인되지 않습니다.
+
+| 속성 | 유형 | 존재 조건 |
+| --- | --- | --- |
+| `id` | string | 항상 존재합니다. `<server id>/<tool name>` 형식입니다(예: `engine/CreateNodeRequest` 또는 `library:acme_render/StartRender`). |
+| `name` | string | 항상 존재합니다. MCP 클라이언트가 호출하는 도구 이름입니다. |
+| `server_id` | string | 항상 존재합니다. 도구가 속한 서버의 id입니다. [`MCPServer`](#mcpserver)를 참조하세요. |
+| `server_kind` | string | 항상 존재합니다. Griptape Nodes 자체 도구는 `engine`, 라이브러리 도구는 `library`입니다. |
+| `read_only` | bool | 엔진 및 라이브러리의 도구에는 항상 존재합니다. 읽기 전용으로 선언된 도구만 `true`입니다. |
+
+`read_only`는 엔진이 검사한 결과가 아니라 도구 작성자의 선언입니다. 이를 선언하지 않은 도구는 `false`입니다. 선언을 신뢰할 수 없는 서버가 생략할 수 있도록 이 속성은 선택 사항으로 되어 있으므로, 읽기 전용 도구에 대한 규칙은 반드시 `has`로 보호해야 합니다.
+
+읽기 전용 도구는 워크플로우나 저장된 파일에서 아무것도 변경하지 않습니다. 단, 응답을 위해 노드의 값을 변환하는 등 읽는 동안 라이브러리 코드를 실행할 수는 있습니다.
+
 ## 엔터티 계층 구조 (Entity hierarchy) {: #entity-hierarchy }
 
 ### `ModelProvider`
@@ -116,6 +147,21 @@ unless { resource in ModelProvider::"anthropic" };
 ```
 
 공급자 id는 `anthropic` 또는 `ollama`처럼 라이브러리의 [`model_catalog`](../development/custom_nodes/authoring_libraries.md)에 있는 공급자 키입니다.
+
+### `MCPServer` {: #mcpserver }
+
+각 `MCPTool`은 자신이 속한 서버 아래에 위치하므로 `in`을 사용하여 서버의 모든 도구를 포괄할 수 있습니다.
+
+| 서버 id | 소속 도구 |
+| --- | --- |
+| `engine` | Griptape Nodes 자체 도구: 워크플로우 구축 및 실행. |
+| `library:<slug>` | 로드된 라이브러리의 도구. 슬러그는 라이브러리 이름을 소문자로 바꾸고 공백과 구두점을 밑줄로 바꾼 값입니다(예: `library:acme_render`). |
+
+접두사가 서버의 출처를 나타내므로, 한 종류의 서버를 위해 작성된 규칙이 같은 이름을 가진 다른 종류의 서버와 일치하는 일은 없습니다.
+
+```cedar
+forbid(principal, action == Action::"InvokeMCPTool", resource in MCPServer::"library:acme_render");
+```
 
 ## 컨텍스트 정보 (Context facts) {: #context-facts }
 
@@ -174,6 +220,26 @@ when {
 
 **기본 프로젝트를 고려하세요.** 별도로 설정하지 않으면 엔진은 [기본 프로젝트](../guides/projects/projects.md#the-system-defaults)로 시작하며, 이 프로젝트의 id는 `<system-defaults>`입니다. 이 id를 명시적으로 허용할 필요는 없습니다. 명시적인 `forbid` 규칙은 여전히 적용됩니다.
 
+## 프로비넌스 (Provenance) {: #provenance }
+
+`RecordArtifactProvenance`는 [아티팩트 프로비넌스](../guides/provenance.md) 레코드가 얼마나 많은 정보를 담을지 결정합니다. 프로비넌스는 Griptape가 부여하고 사용자의 템플릿은 이를 제한하기만 할 수 있으므로 다른 검사 지점과는 다른 규칙을 따릅니다:
+
+- **`permit`은 아무것도 부여하지 않습니다.** 플랜에 프로비넌스가 포함되어 있을 때 켜집니다([아티팩트 프로비넌스](../guides/provenance.md) 참조). 템플릿의 `permit`으로 프로비넌스가 없는 플랜에서 이를 켤 수는 없습니다.
+- **생략해도 꺼지지 않습니다.** 기본 거부(default deny)는 이 작업에 적용되지 않습니다. `RecordArtifactProvenance`에 대한 `permit`이 없는 Production 템플릿도 플랜이 설정한 대로 프로비넌스를 유지하므로 이를 허용할 필요가 없습니다.
+- **오류가 발생하면 꺼집니다.** 평가에 실패한 검사는 해당 수준을 거부합니다. 모든 작업에 적용되면서 `Artifact`에는 없는 `resource.id` 같은 리소스 속성을 `has` 없이 읽는 문은 모든 프로비넌스 검사에서 실패하므로 아무것도 기록되지 않습니다. 그러한 문에는 대상 작업을 명시하거나 속성을 `has`로 보호하세요.
+- **`forbid`는 이를 제한합니다.** 다른 검사 지점과 마찬가지로 일치하는 `forbid`는 해당 수준을 거부합니다.
+- **이 작업을 명시하면 프로젝트 설정보다 우선합니다.** 템플릿의 문에서 범위 내에 이 작업을 명시(`action == Action::"RecordArtifactProvenance"` 또는 `action in [...]`)하는 순간 프로젝트 자체의 프로비넌스 설정은 무시되고 모든 저장 작업이 `full_workflow_snapshot`에서 시작합니다. 다른 프로젝트로 범위가 지정된 문처럼 `when` 조건이 일치하지 않을 때도 마찬가지로 적용됩니다. 모든 작업에 적용되는 문(예: 모든 항목을 허용하는 기본 `permit`)은 해당되지 않습니다. 0.x 템플릿을 사용하는 프로젝트처럼 레코드를 저장할 위치가 없는 프로젝트는 레코드가 필요한 파일을 저장할 수 없게 됩니다.
+
+각 저장 작업마다 Griptape Nodes는 `resource.capture_policy`에 수준을, `resource.artifact_type`에 파일 종류를 담아 수준별로 한 번씩 이 작업을 확인합니다. `producing_node_only`에서 시작하여 템플릿에 이 작업이 명시된 경우에는 `full_workflow_snapshot`까지, 그렇지 않은 경우에는 프로젝트가 요청하는 수준까지 올라갑니다. 거부된 첫 번째 수준에서 멈추고 그 바로 아래 수준으로 기록합니다. 따라서 특정 수준이 거부되면 그보다 높은 모든 수준도 함께 차단됩니다(`full_workflow_snapshot`이 금지되지 않았더라도 `producing_node_only`를 금지하면 아무것도 기록되지 않습니다).
+
+| `forbid`가 일치하는 대상 | 레코드가 담는 내용 |
+| --- | --- |
+| 없음 | 전체 워크플로우. |
+| `capture_policy == "full_workflow_snapshot"` | 워크플로우를 제외한 생성 노드. |
+| `capture_policy == "producing_node_only"`, 또는 모든 수준 | 없음: 레코드가 기록되지 않습니다. |
+
+완전한 템플릿 예시는 [프로비넌스 레코드 제한하기](#limit-provenance-records)를 참조하세요.
+
 ## 거부 주석 (Denial annotations) {: #denial-annotations }
 
 Cedar는 작업을 거부한 규칙을 식별하지만, 사용자에게 부족한 권한이 무엇인지는 설명하지 않습니다. Griptape Nodes는 세 가지 주석을 사용하여 이 정보를 추가합니다. 세 주석은 모두 Griptape의 규칙이며, Cedar는 정책 평가 중에 이를 무시합니다.
@@ -205,6 +271,14 @@ when { resource has executes_arbitrary_code && resource.executes_arbitrary_code 
 - `model-provider`
 - `model-family`
 - `video-codec`
+- `image-provenance`
+- `video-provenance`
+- `audio-provenance`
+- `mcp-server`
+- `mcp-tool`
+- `mcp-changes-state`
+
+`artifact-provenance`는 레이블로 사용하지 마세요. 이 이름은 Griptape의 기능 부여 자체에 예약되어 있습니다.
 
 ## 예제 (Examples) {: #examples }
 
@@ -311,6 +385,40 @@ forbid(principal, action == Action::"WriteVideoCodec", resource)
 when { resource has id && resource.id == "prores" };
 ```
 
+### 한 라이브러리에서 읽기 전용 도구만 허용하기 {: #allow-only-read-only-tools-from-one-library }
+
+에이전트가 라이브러리의 상태를 조회할 수는 있지만 변경할 수는 없습니다. 어떤 도구가 읽기 전용으로 간주되는지는 라이브러리 자체의 선언이 결정합니다.
+
+```cedar
+@id("mcp/acme-render-read-only")
+@capability("mcp-changes-state")
+@advice("Agents may only read from Acme Render on this license.")
+permit(principal, action == Action::"InvokeMCPTool", resource in MCPServer::"library:acme_render")
+when { resource has read_only && resource.read_only };
+```
+
+이 `permit`은 프로젝트가 열려 있는 동안 에이전트를 제한합니다. 열린 프로젝트가 없을 때 Griptape Nodes는 어떤 `permit`도 지정하지 않은 작업을 허용하며 오직 `forbid`만 이를 차단합니다. 프로젝트가 열려 있지 않을 때도 에이전트가 Acme Render를 통해 아무것도 변경하지 못하게 하려면 `forbid`를 추가하세요:
+
+```cedar
+@id("mcp/acme-render-no-changes")
+@capability("mcp-changes-state")
+@advice("Agents may only read from Acme Render on this license.")
+forbid(principal, action == Action::"InvokeMCPTool", resource in MCPServer::"library:acme_render")
+unless { resource has read_only && resource.read_only };
+```
+
+### 모든 곳에서 하나의 MCP 도구 차단하기 {: #block-one-mcp-tool-everywhere }
+
+```cedar
+permit(principal, action, resource);
+
+@id("mcp/no-python")
+@capability("mcp-tool")
+@advice("Running Python through an agent is not permitted on this license.")
+forbid(principal, action == Action::"InvokeMCPTool", resource)
+when { resource.name == "make_python_call" };
+```
+
 ### 규칙을 한 프로젝트로 범위 지정하기
 
 Cedar는 여러 `when` 절을 AND로 결합하므로 프로젝트 범위를 리소스 조건과 분리하여 유지할 수 있습니다.
@@ -328,6 +436,40 @@ when {
   context.active_project.name == "Show A"
 }
 when { resource has lifecycle_stage && resource.lifecycle_stage == "LABS" };
+```
+
+### 프로비넌스 레코드 제한하기 (Limit provenance records) {: #limit-provenance-records }
+
+각 문은 Permission Editor의 Provenance 행과 마찬가지로 한 종류의 파일을 다룹니다. `artifact_type`은 선택 사항이므로 이를 읽는 문은 `has`로 보호합니다. `capture_policy`는 항상 존재합니다.
+
+```cedar
+permit(principal, action, resource);
+
+// Video records the producing node, but not the workflow.
+@id("provenance/video-node-only")
+@capability("video-provenance")
+@advice("Video provenance records on this license don't include the workflow.")
+forbid(principal, action == Action::"RecordArtifactProvenance", resource)
+when { resource has artifact_type && resource.artifact_type == "video" }
+when { resource.capture_policy == "full_workflow_snapshot" };
+
+// Audio records nothing.
+@id("provenance/no-audio")
+@capability("audio-provenance")
+@advice("Audio files don't get provenance records on this license.")
+forbid(principal, action == Action::"RecordArtifactProvenance", resource)
+when { resource has artifact_type && resource.artifact_type == "audio" };
+```
+
+프로비넌스를 완전히 끄려면 조건 없이 해당 작업을 금지하세요:
+
+```cedar
+permit(principal, action, resource);
+
+@id("provenance/off")
+@capability("artifact-provenance-off")
+@advice("Provenance records are turned off on this license.")
+forbid(principal, action == Action::"RecordArtifactProvenance", resource);
 ```
 
 ### Headless 라이선스 제한하기
@@ -376,7 +518,7 @@ when {
 
 ### 필요한 모든 검사 지점 허용하기
 
-Production 템플릿이 `LoadLibrary`만 허용하면 라이브러리 로드는 작동하지만, 기본 거부 때문에 다른 검사 지점의 작업은 차단됩니다. 워크플로우에 필요한 모든 작업을 지정하거나, 해당 작업을 허용하는 다른 템플릿을 연결하세요.
+Production 템플릿이 `LoadLibrary`만 허용하면 라이브러리 로드는 작동하지만, 기본 거부 때문에 다른 검사 지점의 작업은 차단됩니다. 워크플로우에 필요한 모든 작업을 지정하거나, 해당 작업을 허용하는 다른 템플릿을 연결하세요. `RecordArtifactProvenance`는 예외로, `permit`이 전혀 필요하지 않습니다([프로비넌스](#provenance) 참조).
 
 ```cedar
 // Permits only library loading.
@@ -391,6 +533,7 @@ permit(principal, action in [
   Action::"OfferModel",
   Action::"InvokeModel",
   Action::"ReadVideoCodec",
-  Action::"WriteVideoCodec"
+  Action::"WriteVideoCodec",
+  Action::"InvokeMCPTool"
 ], resource);
 ```

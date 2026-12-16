@@ -76,6 +76,48 @@ Stop the other engine (or change this driver's port) and try again.
 1. 다른 엔진을 중지합니다. 다른 모든 Griptape Nodes 창을 닫고 [위의 미디어 섹션](#images-or-videos-arent-showing-in-the-editor)의 단계에 따라 잔여 엔진 프로세스를 확인하여 종료합니다.
 1. 의도적으로 한 머신에서 여러 엔진을 실행하려는 경우 [한 머신에서 여러 엔진 실행하기](#running-multiple-engines-on-one-machine)를 참조하세요.
 
+## "The requested address is not valid in its context" / 엔진이 시작되지 않음 {: #the-requested-address-is-not-valid-in-its-context-the-engine-wont-start }
+
+**증상**
+
+Windows에서 엔진이 시작되는 도중 다음 오류와 함께 종료됩니다:
+
+```
+IPCManager: Driver 'websocket_direct' failed to start:
+Failed to bind to 192.168.1.20:18125: The requested address is not valid in its context. (os error 10049)
+```
+
+**원인**
+
+`websocket_direct`가 이 컴퓨터에 없는 IP 주소(대개 변경된 LAN 주소이거나 다른 네트워크 어댑터에 속한 주소)에서 수신 대기하도록 설정되어 있습니다.
+
+**해결 방법**
+
+1. `transports.websocket_direct.host`를 현재 컴퓨터가 보유한 주소로 설정하거나, 모든 주소에서 수신 대기하도록 `0.0.0.0`으로 설정합니다. [전송 계층 (Transports)](guides/transports.md#settings)을 참조하세요.
+1. Griptape Nodes Desktop 환경에서는 해당 주소가 구성 파일이 아닌 **Direct Engine WebSocket URL** 설정에서 지정됩니다. [앱 설정](guides/desktop/app_settings.md)에서 변경하세요.
+
+## "cannot import name 'config' from 'griptape_nodes.cli.commands'" / `gtn`이 시작되지 않음 {: #cannot-import-name-config-from-griptape_nodesclicommands-gtn-wont-start }
+
+**증상**
+
+`gtn`을 실행하면 즉시 다음 오류와 함께 실패합니다:
+
+```
+ImportError: cannot import name 'config' from 'griptape_nodes.cli.commands' (unknown location)
+```
+
+**원인**
+
+완료되지 않은 업그레이드 이후 등에 `uv tool`로 설치된 Griptape Nodes에 서로 다른 두 버전의 패키지가 섞여 있습니다.
+
+**해결 방법**
+
+처음부터 다시 설치하세요:
+
+```bash
+uv tool install --force --reinstall griptape-nodes
+```
+
 ## 한 머신에서 여러 엔진 실행하기 {: #running-multiple-engines-on-one-machine }
 
 **증상**

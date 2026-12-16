@@ -6,7 +6,9 @@
 
 ## 시작 시 제공되는 라이브러리 (What you start with) {: #what-you-start-with }
 
-엔진은 전체 라이브러리를 작성하지 않고도 자체 커스텀 노드를 신속하게 개발할 수 있는 스크래치패드 라이브러리인 **샌드박스 라이브러리(Sandbox Library)**를 지원합니다. 이는 설정하기 전까지는 존재하지 않습니다. **Settings → Library → Sandbox Settings**에서 **Sandbox Library Directory**를 디스크에 존재하는 폴더로 지정하세요. 설정이 완료되면 엔진이 해당 디렉터리에서 `.py` 노드 파일을 가져오며, 에디터의 Sandbox 카테고리에 표시되는 내용은 해당 디렉터리에 실제로 존재하는 파일에 따라 달라집니다.
+엔진은 전체 라이브러리를 작성하지 않고도 자체 커스텀 노드를 신속하게 개발할 수 있는 스크래치패드 라이브러리인 **샌드박스 라이브러리(Sandbox Library)**를 지원합니다. 별도의 설정을 변경할 필요가 없습니다. **Sandbox Library Directory**는 기본적으로 작업 공간 내부의 `sandbox_library`라는 폴더를 가리킵니다. 엔진이 해당 폴더를 자동으로 생성하지는 않으므로 직접 폴더를 만들거나 **Settings → Libraries → Sandbox Settings**의 필드 옆에 있는 **Create**를 클릭하세요. 다른 폴더를 사용하려면 해당 필드에 경로를 입력하세요(상대 경로는 작업 공간을 기준으로 해석됩니다).
+
+노드를 추가하려면 `BaseNode` 서브클래스를 정의하는 `.py` 파일을 해당 폴더에 넣은 다음(하위 폴더도 함께 스캔됨) [라이브러리 새로고침](#refreshing-libraries)을 실행하세요. 노드는 클래스 이름으로 에디터의 **Sandbox** 카테고리에 나타납니다. 폴더의 `griptape_nodes_library.json`은 엔진이 대신 작성하므로 직접 작성할 필요가 없습니다. 가져오기에 실패한 파일은 건너뛰며, **Libraries** 패널의 Sandbox Library 행에 파일 이름과 오류를 포함한 문제 내역이 나열됩니다.
 
 샌드박스 라이브러리는 저장한 워크플로우를 노드로 바꿀 수도 있습니다. 아래의 [워크플로우를 노드로 만들기](#turning-a-workflow-into-a-node)를 참조하세요.
 
@@ -33,10 +35,10 @@
 
 ## 라이브러리 업데이트 {: #updating-libraries }
 
-동일한 **Libraries** 패널에서 필터 칩 옆의 아이콘 버튼을 사용하여 다음을 수행할 수 있습니다:
+동일한 **Libraries** 패널에서 패널 헤더의 버튼을 사용하여 다음을 수행할 수 있습니다:
 
 - **Check for updates** — 설치된 모든 라이브러리에서 새 버전을 검색합니다. 업데이트가 있는 모든 항목은 **Updates** 필터 아래에 나타납니다.
-- **Refresh** — 라이브러리 목록을 다시 읽습니다(방금 무언가를 설치하고 제대로 적용되었는지 확인하려는 경우 유용함).
+- **Refresh Libraries** — 모든 라이브러리를 다시 로드합니다. [라이브러리 새로고침](#refreshing-libraries)을 참조하세요.
 
 상시 업데이트 확인을 위해 **Configuration Editor → Libraries**에서 엔진이 자체적으로 라이브러리 업데이트를 얼마나 적극적으로 확인할지 제어할 수 있습니다.
 
@@ -49,6 +51,16 @@
 - **Check Now** — 즉시 검색을 트리거합니다.
 
 이러한 항목을 반드시 구성할 필요는 없으며 대부분의 아티스트에게 기본값으로 충분합니다.
+
+## 라이브러리 새로고침 (Refreshing libraries) {: #refreshing-libraries }
+
+**Refresh Libraries**는 모든 라이브러리를 언로드하고 구성에서 다시 로드하며, 이 과정에서 Sandbox Library 폴더도 다시 스캔합니다. 샌드박스 노드를 추가하거나 편집한 후, 디스크에서 라이브러리의 파일을 편집한 후, 또는 등록할 라이브러리를 변경한 후에 사용하세요. 다음 세 곳에 있습니다:
+
+- 헤더의 **File** 메뉴 → **Refresh Libraries**.
+- 왼쪽 사이드바 하단의 **Refresh Libraries** 버튼.
+- **Libraries** 패널 헤더에서 **Check for updates** 옆의 **Refresh Libraries** 버튼.
+
+새로고침하면 에디터에 로드된 워크플로우가 지워집니다. 저장하지 않은 변경사항이 있는 경우 에디터가 먼저 묻습니다. **Save & Refresh**는 저장하고 다시 로드한 후 워크플로우를 다시 열며, **Don't Save**는 변경사항을 버립니다. 저장된 워크플로우는 자동으로 다시 열립니다.
 
 ## 라이브러리 토글 및 제거 {: #toggling-and-removing-libraries }
 
@@ -181,7 +193,7 @@ Reset은 라이브러리 패키지를 다시 다운로드하므로, 무거운 �
 
 - **구성(Config)**: `~/.config/griptape_nodes/griptape_nodes_config.json`(또는 플랫폼에 해당하는 파일 — [엔진 설정](configuration.md) 참조). 내부의 `app_events.on_app_initialization_complete.libraries_to_register` 목록이 에디터의 Libraries To Register 목록이 편집하는 대상입니다.
 - **클론 / 가상 환경(venvs)**: 에디터가 라이브러리를 클론한 디렉터리 내부. 라이브러리의 `.venv`는 `griptape_nodes_library.json` 옆에 있습니다.
-- **샌드박스 라이브러리**: 샌드박스 디렉터리는 설정에서 별도로 구성됩니다. 기본값은 플랫폼에 따라 다릅니다.
+- **샌드박스 라이브러리**: **Sandbox Library Directory**를 다른 폴더로 설정하지 않은 한, 작업 공간 내의 `sandbox_library`입니다.
 
 프로젝트를 특정 라이브러리 버전에 고정하려면(활성화 시 일치하도록 라이브러리를 프로비저닝하고 필요한 경우 덮어씀) [엔진 및 라이브러리 버전 고정](projects/version_pinning.md)을 참조하세요.
 

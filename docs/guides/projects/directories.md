@@ -4,18 +4,23 @@
 
 ## 기본 디렉터리 {: #default-directories }
 
-시스템 기본값은 6개의 디렉터리를 정의합니다:
+시스템 기본값(템플릿 스키마 1.x)은 9개의 디렉터리를 정의합니다:
 
 | 이름 | 기본 경로 | 설명 |
 | --- | --- | --- |
-| `inputs` | `inputs` | 프로젝트로 가져온 파일 — 업로드, 복사본 및 다운로드. |
-| `outputs` | `outputs` | 워크플로우 실행 중에 노드에 의해 생성된 파일. |
-| `temp` | `temp` | 임시 스크래치 파일. 실행 간에 안전하게 삭제할 수 있습니다. |
-| `griptape-nodes-previews` | `.griptape-nodes-previews` | 생성된 미리보기/썸네일 아티팩트. 소스 파일 계층 구조를 미러링합니다. |
-| `griptape-nodes-metadata` | `.griptape-nodes-metadata` | 프로젝트 파일용 사이드카 메타데이터. 소스 파일 계층 구조를 미러링합니다. |
+| `inputs` | `{workflow_dir?:/}inputs` | 프로젝트로 가져온 파일 — 업로드, 복사본 및 다운로드. |
+| `outputs` | `{workflow_dir?:/}outputs` | 워크플로우 실행 중에 노드에 의해 생성된 파일. |
+| `backups` | `{workflow_dir?:/}backups` | 하위 디렉터리 계층 구조를 유지하는 워크플로우 파일의 백업. |
+| `workflow_run_failures` | `{workflow_dir?:/}workflow_run_failures` | 사후 디버깅을 위한 실패한 워크플로우 스냅샷(`foo_run_001.py`, `foo_run_002.py` 등으로 번호가 매겨짐). |
+| `temp` | `{workflow_dir?:/}temp` | 임시 스크래치 파일. 실행 간에 안전하게 삭제할 수 있습니다. |
+| `griptape-nodes-previews` | `{workflow_dir?:/}.griptape-nodes-previews` | 생성된 미리보기/썸네일 아티팩트. 소스 파일 계층 구조를 미러링합니다. |
+| `griptape-nodes-metadata` | `{workflow_dir?:/}.griptape-nodes-metadata` | 프로젝트 파일용 사이드카 메타데이터. 소스 파일 계층 구조를 미러링합니다. |
+| `griptape-nodes-provenance` | `{workspace_dir}/griptape-nodes-provenance` | 프로비넌스 레코드: 저장된 각 파일의 출처입니다. [프로비넌스 설정](customization.md#provenance-settings)을 참조하세요. |
 | `griptape-nodes-thumbnails` | `.griptape-nodes-thumbnails` | UI에 표시되는 워크플로우 썸네일 이미지. |
 
-모든 기본 경로는 상대 경로이며 프로젝트 기본 디렉터리를 기준으로 확인됩니다.
+`{workflow_dir?:/}`는 실행 중인 워크플로우의 폴더 안에 디렉터리를 배치하며, 열린 워크플로우가 없을 때는 워크스페이스 루트에 배치합니다. 스키마 0.x로 저장된 프로젝트는 이전 기본값을 유지합니다: 워크스페이스 루트에 각각 위치하는 6개의 디렉터리(`inputs`, `outputs`, `temp`, previews, metadata, thumbnails)만 있으며 `backups`, `workflow_run_failures`, `griptape-nodes-provenance`는 없습니다.
+
+상대 경로는 프로젝트 파일이 있는 폴더가 아니라 워크스페이스 디렉터리를 기준으로 확인됩니다([경로가 확인되는 방식](workspace.md#how-paths-resolve) 참조). 프로젝트 폴더에 고정하려면 경로를 `{project_dir}`로 시작하세요. `griptape-nodes-provenance`는 워크스페이스 아래에 위치하므로 하나의 저장소가 그 안의 모든 워크플로우와 프로젝트에서 생성된 파일의 히스토리를 보관합니다. 자체 저장소를 따로 두려는 프로젝트는 이를 `{project_dir}/griptape-nodes-provenance`로 설정합니다.
 
 ## 매크로에서 디렉터리 이름 사용하기 {: #using-directory-names-in-macros }
 
@@ -103,7 +108,7 @@ directories:
     path_macro: "{workflow_dir}/renders"
 ```
 
-이렇게 하면 `outputs` 디렉터리가 프로젝트 기본 디렉터리가 아닌 현재 워크플로우의 위치에 상대적이 됩니다.
+이렇게 하면 현재 워크플로우 옆의 기본 `outputs` 폴더 대신 `renders` 폴더에 출력물이 저장됩니다.
 
 ## 플랫폼별 경로 (Per-platform paths) {: #per-platform-paths }
 

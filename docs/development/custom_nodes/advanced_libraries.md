@@ -18,6 +18,7 @@
 - **워크플로우가 실행하는 모든 노드를 감시** 할 때(그룹과 루프 안의 노드 포함): 각 노드가 시작되는 시점과 끝나는 방식을 기록하거나, 시간을 측정하거나, 자체 모니터링으로 보낼 수 있습니다. [`get_execution_event_listeners`](#get_execution_event_listeners)와 [타이밍 예제](#example-a-library-that-times-every-node-run)를 참조하세요.
 - **엔진 프로세스에서 일어나는 일에 반응** 할 때(예: 설정 변경). [`get_app_event_listeners`](#get_app_event_listeners)를 참조하세요.
 - **엔진 요청 타입에 대해 경쟁하는 프로바이더를 등록** 할 때(예: 워크플로우 게시자). [게시 (Publishing)](../../guides/publishing.md)를 참조하세요.
+- **플로우의 실행을 차단** 해야 할 때(플로우 자체나 그 주변 그래프가 해당 라이브러리만 아는 규칙을 위반하는 경우). [`validate_flow_before_run`](#validate_flow_before_run)을 참조하세요.
 
 ## 연결하기 (Wiring one up) {: #wiring-one-up }
 
@@ -328,6 +329,33 @@ def _on_config_changed(self, event: ConfigChanged) -> None:
 
 콜백은 동기 또는 `async`일 수 있습니다. 그 외의 규칙은 [실행 이벤트 리스너](#get_execution_event_listeners)와 같으며, 잘못된 쌍은 `AppEventListenerRegistrationProblem`으로 보고됩니다. 주의할 점이 하나 있습니다. 라이브러리는 Griptape Nodes가 시작되는 동안 로드되므로, `AppInitializationComplete`에 대한 리스너는 자신의 라이브러리를 로드한 그 시작 과정을 수신하지 못합니다. 그런 작업은 대신 [`after_library_nodes_loaded`](#after_library_nodes_loaded)에서 하세요.
 
+### `validate_flow_before_run` {: #validate_flow_before_run }
+
+```python
+def validate_flow_before_run(self, flow: ControlFlow, nodes: list[BaseNode]) -> list[Exception] | None: ...
+```
+
+프로세스에 로드된 모든 라이브러리에 대해, 사용자가 시작한 새로운 진입점(플로우 시작 또는 단일 노드 해석)에서 모든 노드의 자체 `validate_before_workflow_run()`이 실행된 직후이자 진입점의 어떤 노드도 실행되기 전에 라이브러리당 한 번씩 실행됩니다. `nodes`는 사용자의 라이브러리가 소유한 노드뿐만 아니라 해당 진입점이 실행하려는 모든 노드이므로, 라이선스 한도에 대한 노드 수 확인, 함께 나타나서는 안 되는 두 노드 타입 확인, 누락된 필수 노드 확인처럼 여러 노드를 한꺼번에 살펴봐야만 의미가 있는 규칙을 구현하는 곳입니다. `nodes`에는 그룹 내부에 중첩된 노드들도 포함됩니다.
+
+이 훅은 이 페이지에 있는 훅 중 유일하게 알림 전용(notification only)이 **아닌** 훅입니다. 다른 모든 훅(특히 실행을 감시하지만 관찰만 할 수 있는 [`get_execution_event_listeners`](#get_execution_event_listeners))은 알림 전용이며, 예외를 발생시키는 콜백은 로그에 기록된 뒤 무시되고 실행은 계속 진행됩니다. 반면 여기서는 비어 있지 않은 반환값을 반환하거나 예외를 발생시키면 **플로우 시작이 중단됩니다**:
+
+```python
+class LicenseLibrary(AdvancedNodeLibrary):
+    def validate_flow_before_run(self, flow: ControlFlow, nodes: list[BaseNode]) -> list[Exception] | None:
+        if len(nodes) > self._max_nodes_per_run:
+            return [RuntimeError(f"Flow '{flow.name}' exceeds the node limit for this license.")]
+        return None
+```
+
+반환한 예외들은 노드의 자체 `validate_before_workflow_run()`에서 발생한 예외들과 동일한 리스트에 들어가며, 호출자는 이를 시작된 후 실패한 실행이 아니라 검증 실패(validation failure)로 보게 됩니다.
+
+이 메커니즘의 제약 사항:
+
+- **모든 라이브러리의 훅이 실행됩니다.** 한 곳에서 실패하더라도 엔진은 나머지 라이브러리를 계속 확인합니다. 이미 노드별 `validate_before_workflow_run()` 실패가 처리되는 방식과 동일하게, 등록된 모든 라이브러리의 훅이 실행되고 모든 실패가 수집됩니다. 다음 문제를 찾기 위해 한 라이브러리의 거부를 먼저 고치고 다시 실행할 필요가 없습니다.
+- **빠르게 처리하세요.** 실행이 시작되기 전에 이 훅이 반환될 때까지 기다립니다.
+- **`nodes`에 포함되는 항목은 진입점에 따라 다릅니다.** 노드를 지정하지 않고 플로우를 시작하면 그룹(일반 `BaseNodeGroup` 또는 `SubflowNodeGroup`, 모든 깊이) 내부에 중첩된 노드를 포함하여 플로우의 모든 노드가 전달됩니다(`SubflowNodeGroup`의 자식 노드들은 그룹 자체의 `nodes`에 속하며 그룹이 실행될 때는 별도의 플로우에 속하므로, 이렇게 포함하지 않으면 최상위 플로우만 보는 검사에서는 보이지 않게 됩니다). 특정 노드부터 플로우를 시작하면 이미 실행되어 다시 실행되지 않을 업스트림 노드를 포함하여 해당 노드의 연결된 컴포넌트(connected component)에 있는 모든 노드가 전달됩니다. 단일 노드를 해석(`ResolveNodeRequest`)하면 플로우의 나머지 부분이 아니라 해당 노드 자체의 의존성 체인만 전달됩니다. `WorkflowNode` 자체의 서브플로우는 모든 경우에서 제외됩니다. 노드가 실행을 시작할 때 비로소 빌드되므로 사전에 확인할 대상이 없기 때문입니다.
+- **연속 실행마다 호출되는 것이 아니라 새로운 진입점마다 한 번만 호출됩니다.** 서브플로우나 루프 반복 시작(예: `ForEachGroupNode` 본문)은 새로운 실행이 아니라 이미 진입점에서 검증된 실행의 자동 연속이므로 라이브러리 훅을 다시 호출하지 않습니다.
+
 ## 매니페스트에 나열하지 않고 노드 타입 등록하기 (Registering node types without listing them in the manifest) {: #registering-node-types-without-listing-them-in-the-manifest }
 
 노드 집합이 데이터 기반이거나 생성되거나, 매니페스트를 손으로 관리하기 번거로울 만큼 크다면, 매니페스트에 `"nodes": []`를 그대로 두고 `before_library_nodes_loaded`에서 정의를 합성할 수 있습니다.
@@ -405,7 +433,7 @@ def __getattr__(name: str) -> type[DataNode]:
 
 ## 예제 (Examples) {: #examples }
 
-완전히 동작하는 라이브러리 여섯 개입니다. 어느 폴더든 워크스페이스의 `libraries` 디렉터리에 복사하고, 편집기의 라이브러리 설정에서 등록한 뒤 엔진을 다시 시작하세요.
+완전히 동작하는 라이브러리 일곱 개입니다. 어느 폴더든 워크스페이스의 `libraries` 디렉터리에 복사하고, 편집기의 라이브러리 설정에서 등록한 뒤 엔진을 다시 시작하세요.
 
 ### 예제: 요청 타입을 제공하는 라이브러리 (Example: a library that serves a request type) {: #example-a-library-that-serves-a-request-type }
 
@@ -533,4 +561,18 @@ FLAGGED_TERMS_BY_PARAMETER = {
 - **성공한 실행만 검사합니다.** 실패했거나 취소된 노드에는 완료된 출력이 없습니다.
 - **텍스트는 로그에 남지 않습니다.** 경고에는 노드, 파라미터, 용어의 이름만 나옵니다. 텍스트가 필요하면 추가하되, 출력도 프롬프트만큼 민감할 수 있음을 기억하세요.
 - **텍스트만 검사합니다.** 이미지나 기타 객체는 건너뜁니다.
+
+### 예제: 플로우 실행을 차단하는 라이브러리 (Example: a library that blocks a flow from running) {: #example-a-library-that-blocks-a-flow-from-running }
+
+디스크의 플래그 파일로 전환되어 엔진을 재시작하지 않고도 터미널에서 통과/실패를 바꿀 수 있는, 플로우 시작을 아예 거부하는 라이브러리입니다:
+
+- [`griptape_nodes_library.json`](example_flow_validation_library/griptape_nodes_library.json): 고급 라이브러리를 선언하고 자체 노드는 없는 매니페스트
+- [`advanced_library.py`](example_flow_validation_library/advanced_library.py): `validate_flow_before_run`을 구현하여 플래그 파일이 존재할 때마다 예외를 반환
+
+```sh
+touch /tmp/gtn_flow_validation_should_fail   # 다음 플로우 시작이 차단됨
+rm /tmp/gtn_flow_validation_should_fail      # 다음 플로우 시작이 성공함
+```
+
+아무 워크플로우나 실행해 보세요. 플래그 파일이 있으면 노드가 하나도 실행되기 전에 `StartFlowRequest`가 실패하며, 반환하거나 발생시킨 예외가 그대로 전달되므로 `result_details`에 라이브러리 이름이 포함된 예제 자체 메시지가 담깁니다. 파일을 제거하면 동일한 플로우가 정상적으로 실행됩니다. 단일 노드 해석(`ResolveNodeRequest`)도 동일한 방식으로 차단됩니다. 서브플로우나 루프 반복 시작은 어느 쪽이든 영향을 받지 않습니다. 이는 자체적인 새 진입점이 아니라 이미 진입점에서 검증을 마친 실행의 자동 연속이기 때문입니다.
 - **루프 본문 안의 노드는 대상이 아닙니다.** 이벤트는 캔버스 노드를 가리키는데, 이 노드는 루프 전체가 끝난 뒤에야 마지막 반복의 출력만 받습니다. 루프가 진행되는 동안에는 검사가 오래된 출력을 읽게 됩니다.

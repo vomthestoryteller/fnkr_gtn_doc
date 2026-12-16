@@ -48,7 +48,7 @@ file_extension_directories:
 
 | 필드 | 필수 여부 | 설명 |
 | --- | --- | --- |
-| `project_template_schema_version` | 예 | 프로젝트의 스키마 버전입니다. **메이저(major)** 버전이 기본값 기준선을 선택합니다([스키마 버전](#schema-versions) 참조). 새 프로젝트는 최신 버전(`"1.0.0"`)으로 생성됩니다. 이전 메이저 버전(예: `"0.5.1"`)도 자체 기준선에 맞춰 로드됩니다. |
+| `project_template_schema_version` | 예 | 프로젝트의 스키마 버전입니다. **메이저(major)** 버전이 기본값 기준선을 선택합니다([스키마 버전](#schema-versions) 참조). 새 프로젝트는 최신 버전(`"1.1.0"`)으로 생성됩니다. 이전 메이저 버전(예: `"0.5.1"`)도 자체 기준선에 맞춰 로드됩니다. |
 | `name` | 예 | 이 프로젝트의 사람이 읽을 수 있는 이름입니다. |
 | `description` | 아니요 | 선택적 설명입니다. |
 | `parent_project_path` | 아니요 | 상위 프로젝트 YAML 경로입니다. 상위 프로젝트의 병합된 템플릿이 이 템플릿의 기반이 됩니다. [상위 프로젝트](#parent-projects)를 참조하세요. |
@@ -58,6 +58,7 @@ file_extension_directories:
 | `directories` | 아니요 | 디렉터리 오버라이드 및 추가 딕셔너리입니다. |
 | `environment` | 아니요 | 사용자 정의 키-값 변수 딕셔너리입니다. |
 | `file_extension_directories` | 아니요 | 확장자별 폴더 라우팅입니다. [파일 확장자 디렉터리](file_extension_directories.md)를 참조하세요. |
+| `provenance` | 아니요 | 각 파일 종류에 대해 프로비넌스 레코드가 담는 내용입니다. [프로비넌스 설정](customization.md#provenance-settings)을 참조하세요. |
 
 ### 상황 필드 {: #situation-fields }
 
@@ -297,7 +298,7 @@ libraries_dir:
 `project_template_schema_version`은 [시맨틱 버전(semantic version)](https://semver.org)으로 읽히며, **메이저(major)** 구성 요소가 프로젝트가 병합될 기본값 기준선을 선택합니다. 이를 통해 기존 프로젝트가 작성 당시의 동작을 유지하는 동안 새 메이저 버전에서 기본값을 주요 변경(breaking change)할 수 있습니다:
 
 - **v0 (`0.x`)** — 레거시 기준선입니다. 파일 대상은 작업 공간 루트 기준이며 파일은 기본적으로 유형별 하위 폴더로 라우팅되지 않습니다.
-- **v1 (`1.x`)** — 현재 기준선입니다. 파일 대상은 워크플로우 상대적이며 출력 파일은 [파일 확장자 디렉터리](file_extension_directories.md)를 통해 라우팅되고 새 프로젝트는 **기본적으로 자체 포함**됩니다. 생성 UI는 새 v1 프로젝트에 [`workspace_dir`](#workspace-directory): `./`를 작성하여 작업 공간이 자체 폴더로 확인되도록 합니다(이 필드는 기본 템플릿에 고정된 것이 아니라 일반적이고 제거 가능한 오버라이드임). 새로운 **최상위** v1 프로젝트는 하위 프로젝트가 라이브러리 트리를 상속하고 공유할 수 있도록 [`libraries_dir`](#libraries-directory): `./libraries`도 가져옵니다. 새 프로젝트는 `1.0.0`으로 생성됩니다.
+- **v1 (`1.x`)** — 현재 기준선입니다. 파일 대상은 워크플로우 상대적이며 출력 파일은 [파일 확장자 디렉터리](file_extension_directories.md)를 통해 라우팅되고 새 프로젝트는 **기본적으로 자체 포함**됩니다. 생성 UI는 새 v1 프로젝트에 [`workspace_dir`](#workspace-directory): `./`를 작성하여 작업 공간이 자체 폴더로 확인되도록 합니다(이 필드는 기본 템플릿에 고정된 것이 아니라 일반적이고 제거 가능한 오버라이드임). 새로운 **최상위** v1 프로젝트는 하위 프로젝트가 라이브러리 트리를 상속하고 공유할 수 있도록 [`libraries_dir`](#libraries-directory): `./libraries`도 가져옵니다. 새 프로젝트는 `1.1.0`으로 생성됩니다.
 
 프로젝트는 항상 **자체** 메이저 버전의 기준선에 병합되므로 이전 메이저 프로젝트를 열어도 레이아웃이 자동으로 바뀌지 않습니다.
 

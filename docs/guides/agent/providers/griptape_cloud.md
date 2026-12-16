@@ -14,7 +14,7 @@ Griptape Cloud는 여러 제공자의 모델을 제공합니다:
 
 - **Anthropic** — Claude Opus, Sonnet, Haiku
 - **Google** — Gemini Pro 및 Flash 변형 모델
-- **OpenAI** — GPT 및 o 시리즈 모델
+- **OpenAI** — GPT 모델
 - **Meta** — Llama 모델
 - **DeepSeek** — DeepSeek V3 및 R1
 

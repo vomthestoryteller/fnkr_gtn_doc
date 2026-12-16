@@ -152,6 +152,16 @@ fallback: save_file
 
 노드가 처리 중에 중간 파일이나 임시 스크래치 파일을 작성해야 할 때 사용됩니다(예: 색 공간 변환 단계 사이에 기록되는 임시 EXR). 파일은 `temp` 디렉터리에 저장되며 사용 후 노드에서 삭제해야 합니다.
 
+### `save_artifact_provenance` {: #save_artifact_provenance }
+
+```
+macro:    {griptape-nodes-provenance}/by-path/{drive_volume_mount?:/}{source_relative_path?:/}{source_file_name}/{provenance_record_id}.yaml
+policy:   fail, create_dirs: true
+fallback: none
+```
+
+템플릿 스키마 1.x 기본값에만 포함됩니다. 프로비넌스가 기록될 때 저장된 파일에 대한 프로비넌스 레코드가 저장되는 위치입니다([프로비넌스 설정](customization.md#provenance-settings) 참조). 각 저장 작업은 고유한 레코드 ID로 명명된 자체 레코드를 생성하므로 레코드는 절대 덮어쓰이지 않습니다. `by-path` 아래의 폴더는 저장된 파일이 위치한 경로를 그대로 미러링합니다.
+
 ### `save_workflow` {: #save_workflow }
 
 ```
@@ -255,7 +265,7 @@ File Output Settings 노드는 시츄에이션이 숨겨두었던 항목을 노�
 | `{media.duration}`    | 길이(초)                                      | 비디오             |
 | `{media.codec}`       | 코덱 이름(예: `h264`)                         | 비디오             |
 | `{media.channels}`    | 색상 채널 수(예: RGB는 `3`)                   | 이미지             |
-| `{media.color_space}` | 색 공간(예: `RGB`, `RGBA`)                    | 이미지             |
+| `{media.color_space}` | Pillow 이미지 모드(예: `RGB` 또는 `RGBA`) 또는 OpenImageIO 리더의 색 공간 레이블(일부 JPEG의 경우 `srgb_rec709_scene`, 일부 EXR의 경우 `lin_rec709_scene`, 리더가 레이블을 제공하지 않을 때는 `Unknown`) | 이미지             |
 
 예를 들어, 다음 매크로는 1920x1080 이미지를 `render_1920x1080.png`로 저장합니다:
 
@@ -274,7 +284,9 @@ macro: "{outputs}/{file_name_base}{media.width?:^_}{media.height?:^x}{media.fps?
 알아 두어야 할 사항:
 
 - 값은 파일 이름이 아니라 파일 내용에서 가져옵니다. 노드가 PNG를 `.jpg` 이름으로 저장하면 PNG의 크기가 사용됩니다.
+- 엔진은 이러한 변수를 채우기 전에 파일 형식을 인식할 수 있어야 합니다.
 - 표에 없는 `media.` 이름이 있으면 프로젝트 페이지에 경고가 표시됩니다. 프로젝트는 그대로 로드되며, 잘못 입력한 변수에는 값이 없습니다.
+- `ListMediaVariablesRequest`는 시츄에이션의 파일 경로 템플릿에서 변수 이름을 제안하는 도구를 위해, 현재 엔진 버전이 채워 넣는 모든 `media.` 이름과 짧은 설명을 반환합니다.
 - 노드는 자체 `media.` 값을 제공할 수 없습니다. 이 접두사는 엔진이 파일에서 읽는 값을 위해 예약되어 있습니다.
 - 파일 시퀀스에서는 각 프레임이 저장될 때 읽히므로, 프레임의 파일 이름에서 `media.` 변수를 사용할 수 있습니다. 시퀀스의 폴더 이름에서는 폴더가 어떤 프레임보다 먼저 정해지므로 값이 없습니다.
 - 오디오 파일은 아직 읽지 않으므로, 오디오에는 `media.` 변수 값이 없습니다.

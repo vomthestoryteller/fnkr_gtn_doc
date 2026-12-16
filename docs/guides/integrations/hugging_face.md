@@ -194,15 +194,10 @@ huggingface-cli download black-forest-labs/FLUX.1-dev
 
 ### 2. API Keys & Secrets에 Hugging Face 토큰 추가
 
-1. 환경설정 에디터(Configuration Editor)의 왼쪽 하단에서 **API Keys and Secrets**를 찾습니다.
-1. 클릭하여 이 섹션을 펼칩니다.
-1. 아래로 스크롤하여 **HUGGINGFACE_HUB_ACCESS_TOKEN** 필드를 찾습니다.
-1. 앞서 생성한 토큰을 이 필드에 붙여넣습니다.
-1. 환경설정 에디터를 닫으면 설정이 자동으로 저장됩니다.
-
-<p align="center">
-  <img src="../assets/huggingface_08_GN_HFToken.png" alt="Token Configuration" width="500"/>
-</p>
+1. 환경설정 에디터(Configuration Editor)에서 **API Keys & Secrets**를 선택합니다.
+1. **HF_TOKEN** 시크릿을 찾습니다.
+1. 앞서 생성한 토큰을 값으로 붙여넣은 후 필드 바깥을 클릭합니다.
+1. 환경설정 에디터를 닫기 전에 "Secret saved successfully" 메시지가 표시될 때까지 기다립니다.
 
 !!! success "설정 완료"
 
@@ -212,16 +207,19 @@ huggingface-cli download black-forest-labs/FLUX.1-dev
 
 팀 단위로 Griptape Nodes를 관리한다면, 엔진과 모델 라이브러리가 Hugging Face에서 자동으로 다운로드하도록 두는 대신 사용할 수 있는 모델을 직접 정할 수 있습니다. Griptape Nodes는 Hugging Face 자체 패키지인 `huggingface_hub`로 모델을 다운로드하고 찾으며, 이 패키지의 설정은 바꾸지 않습니다. 따라서 표준 Hugging Face 환경 변수로 동작을 제어할 수 있습니다. 변수는 [Hugging Face 환경 변수 문서](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables)에 설명되어 있습니다. 이 섹션은 이 변수를 설정했을 때 Griptape Nodes가 어떻게 동작하는지 설명합니다.
 
-### 변수를 설정하는 위치
+### 변수를 설정하는 위치 {: #where-to-set-the-variables }
 
-다음 두 위치 중 한 곳에 설정한 후 Griptape Nodes를 다시 시작하세요:
+다음 위치 중 한 곳에 설정한 후 Griptape Nodes를 다시 시작하세요:
 
 - Griptape Nodes를 실행하는 환경(셸 프로필, 서비스 정의, 컨테이너 등). 여기서 설정한 값이 우선합니다.
-- Griptape Nodes 설정 디렉터리(보통 `~/.config/griptape_nodes/.env`)에 있는 `.env` 파일. [설정](../configuration.md)을 참조하세요.
+- 에디터의 **Settings** > **API Keys & Secrets**. `HF_HUB_CACHE`와 같은 변수 이름과 그 값을 추가합니다.
+- Griptape Nodes 설정 디렉터리(보통 `~/.config/griptape_nodes/.env`)에 있는 `.env` 파일. **API Keys & Secrets**도 이 파일에 저장합니다. [설정](../configuration.md)을 참조하세요.
+
+저장하는 즉시 적용되는 API 키와 달리 Hugging Face 변수는 재시작한 후에만 적용됩니다. 시스템 트레이를 포함하여 Griptape Nodes를 완전히 종료한 후 다시 여세요. 그렇게 하기 전까지는 다운로드는 새 캐시에 저장되는 반면 **Model Management**는 여전히 이전 캐시를 나열할 수 있습니다.
 
 엔진, 워커 프로세스, 모델 다운로드 프로세스는 모두 같은 값을 사용합니다.
 
-### 다운로드 차단하기
+### 다운로드 차단하기 {: #block-downloads }
 
 [`HF_HUB_OFFLINE=1`](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfhuboffline)을 설정하면 Hugging Face에 대한 모든 요청이 중단됩니다. 캐시에 이미 있는 모델은 계속 작동합니다. 오프라인 모드가 켜지면 다음과 같이 동작합니다:
 
@@ -230,7 +228,7 @@ huggingface-cli download black-forest-labs/FLUX.1-dev
 - 노드의 모델 드롭다운에는 캐시에 있는 모델이 나열됩니다. 노드가 지원하지만 캐시에 없는 모델은 "Not downloaded"로 표시되며 실행할 수 없습니다.
 - 대부분의 모델 노드는 캐시에서만 로드하지만, 일부 노드는 실행할 때 Hugging Face에서 추가 파일을 가져옵니다. 오프라인 모드는 이것도 차단하므로, 이러한 노드에 필요한 모든 파일이 캐시에 있는지 확인하세요.
 
-### 공유 또는 관리되는 캐시 사용하기
+### 공유 또는 관리되는 캐시 사용하기 {: #use-a-shared-or-managed-cache }
 
 [`HF_HOME`](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfhome) 또는 [`HF_HUB_CACHE`](https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfhubcache)를 설정하면 네트워크 공유처럼 직접 관리하는 캐시를 Griptape Nodes가 사용하도록 지정할 수 있습니다. **Model Management**는 그 캐시의 모델을 나열하고 삭제하며, 모델 드롭다운도 그 캐시에서 읽습니다. 캐시 구조는 [캐시 관리](https://huggingface.co/docs/huggingface_hub/guides/manage-cache)에서 확인할 수 있습니다.
 

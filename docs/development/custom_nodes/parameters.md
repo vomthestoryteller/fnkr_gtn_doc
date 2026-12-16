@@ -24,9 +24,10 @@
 - **serializable**: bool (기본값 True) - 직렬화할 수 없는 값(드라이버, 파일 핸들 등)에는 False로 지정합니다. 출력에 지정하면 값을 생성한 프로세스에 보관하고, 워커 프로세스 경계를 넘을 때는 키를 전송합니다. 자세한 내용은 [직렬화할 수 없는 값 전달 (Passing Values That Cannot Be Serialized)](passing_unserializable_values.md)을 참조하세요.
 - **user_defined**: bool (기본값 False)
 - **private**: bool (기본값 False) - 일반 사용자의 편집 대상에서 숨깁니다 (라이브러리/내부용).
-- **exclude_from_metadata**: bool (기본값 False) - 이 파라미터의 값을 일반 텍스트 메타데이터 출력(사이드카 JSON 및 PNG에 포함되는 텍스트 청크)에서 제외합니다. 파라미터 이름은 `parameters_omitted`에 계속 기록되므로 제외 사실을 감사할 수 있습니다. 비밀번호나 사용자가 제공한 자격 증명처럼 민감한 값을 담는 파라미터에 사용하세요.
+- **exclude_from_metadata**: bool (기본값 False) - 저장된 파일 옆이나 내부에 기록되는 메타데이터(사이드카 JSON, PNG에 포함되는 텍스트 청크, 프로비넌스 레코드의 파라미터 미리보기)에서 이 파라미터의 값을 제외합니다. 파라미터 이름은 `parameters_omitted`에 계속 기록되므로 제외 사실을 감사할 수 있습니다. 단, 노드 자체가 직렬화되는 곳(저장된 워크플로우, 복사된 노드, 그리고 노드를 원래 상태로 재구성하는 프로비넌스 레코드의 페이로드)에는 값이 여전히 저장됩니다. 즉, 시크릿을 파일에서 숨기는 수단이 아닙니다. 자격 증명은 시크릿으로 읽고([라이브러리 작성하기](authoring_libraries.md)의 `secrets_to_register` 참조), 어디에도 절대 기록되어서는 안 되는 값에는 `serializable=False`를 설정하세요.
 - **parent_container_name**: str|None — 이 파라미터를 `ParameterContainer`(즉 `ParameterList` 또는 `ParameterDictionary`)의 자식으로 지정합니다. 리스트형 소유 관계에 사용합니다.
 - **parent_element_name**: str|None — 이 파라미터를 `ParameterGroup`(UI 그룹화 요소) 아래에 중첩합니다. 노드 UI에서 시각적 그룹화에 사용합니다.
+- **deprecation**: ParameterDeprecation|None (기본값 None) - 이전 워크플로우가 계속 로드되도록 하기 위해서만 유지되는 파라미터임을 표시하고, 대신 사용할 파라미터의 이름을 지정합니다. [파라미터를 지원 중단(Deprecated)으로 표시하기](#marking-a-parameter-deprecated)를 참조하세요.
 
 ## 파라미터 값 (Parameter Values) {: #parameter-values }
 
@@ -599,14 +600,56 @@ ParameterList(
 
 **행과 전체 리스트:** 행은 항목 하나, 항목 타입의 `list[...]`, 또는 타입이 지정되지 않은 `list`를 받습니다. 리스트를
 받은 행은 그 항목들을 리스트에 추가하므로, 리스트 값은 행들의 연결(concatenation)이 되며 `max_items`는 그 항목 수를
-기준으로 계산합니다. `max_items`를 초과하는 행 값은 거부됩니다. 연결을 통해 들어온 경우 해당 리스트의 이름을 알려주는
-오류와 함께 실행이 실패합니다. 리스트 자체의 항목이 리스트일 수 있는 경우(`list`, `any`, `all`)에는 행에 들어온 리스트가 하나의 항목이 됩니다.
+기준으로 계산합니다. `max_items`를 초과하는 행 값은 거부되며, 수용 가능한 수보다 많은 항목을 전달하는 연결도 마찬가지로 연결이 이루어지기 전에 리스트 이름과 한도를 알려주는 오류와 함께 거부됩니다. 리스트에 `max_items`개의 항목이 차면 항목 추가도 거부됩니다. 아직 값이 없는 항목은 개수에 포함되지 않습니다. 아직 실행되지 않은 소스는 계산할 항목이 없으므로, 한도를 초과하는 플로우는 대신 실행될 때 실패합니다. 리스트가 구체적인 항목 타입을 지정한 경우에는 행이 리스트를 받을 수 있음을 나타내기 위해 `list` 또는 `list[...]`를 함께 선언했더라도 행에 들어온 리스트는 그 항목들을 풀어 추가합니다. 항목들은 `get_parameter_list_value`가 읽는 방식과 동일하게 추가됩니다(리스트 안의 리스트는 모든 깊이에서 풀리고 `None`은 건너뛰므로 `get_parameter_value`와 `get_parameter_list_value`가 동일한 항목들을 반환함). 리스트 자체의 항목이 리스트일 수 있는 경우(`any`, `all` 또는 단독 `list`)에만 행에 들어온 리스트가 하나의 항목이 됩니다.
+
+**연결된 리스트가 한도를 넘어 커지는 경우:** 예를 들어 업스트림 리스트가 커져서 `max_items`로 생성된 리스트에 연결된 항목들의 합계가 `max_items`를 초과하게 되면, 리스트는 이전 항목들을 유지하고 엔진은 리스트의 `over_limit`을 `{"item_count": ..., "max_items": ...}`로 설정합니다. 에디터는 그룹 내부의 리스트를 포함해 이를 기반으로 리스트 아래에 "Too many items" 메시지를 표시합니다. 업스트림 리스트가 줄어들거나, 연결이 삭제되거나, 행이 제거되어 다시 한도 내에 들어오면 `over_limit`은 다시 `None`이 됩니다. 또한 업스트림 노드가 실행될 때, 워크플로우가 열릴 때, 노드가 잠기거나 잠금 해제될 때도 확인됩니다(잠긴 노드는 실행되지 않으므로 한도를 초과하지 않음). 이 상태는 워크플로우와 함께 저장되지 않으며, 리스트의 배지를 건드리지 않고 노드에 요소를 추가하지 않으므로 노드가 배치한 이름과 인덱스는 그대로 유지됩니다.
 
 **전체 리스트 설정:** 아무것도 연결되지 않은 리스트는 항목을 행에 보관하며 자체 값이 없습니다. 읽으면 행들로부터 값을
 만들어 냅니다. `SetParameterValueRequest` 또는 `self.set_parameter_value("images", [...])`로 전체 리스트를 설정하면
 행들이 항목당 행 하나로 교체됩니다. 다음 세 가지 쓰기는 행을 그대로 둡니다. 노드가 실행되는 동안 수행한 쓰기(노드의 결과로 기록됨),
 워크플로우를 로드하는 동안 수행한 쓰기, 그리고 리스트나 그 행의 `before_value_set` 또는 `after_value_set`에서 수행한 쓰기(경고가 로그에 남음)입니다.
 항목을 변환하려고 이런 훅에서 리스트를 다시 쓰지 마세요. 대신 `item_converters`를 사용하세요. 리스트 자체에 대한 연결로 값을 받는 리스트는 전달받은 전체 리스트를 그대로 보관합니다.
+
+## 파라미터를 지원 중단(Deprecated)으로 표시하기 (Marking a Parameter Deprecated) {: #marking-a-parameter-deprecated }
+
+파라미터를 교체할 때 기존 파라미터를 바로 삭제할 수 없는 경우가 많습니다. 저장된 워크플로우가 여전히 이름으로 해당 파라미터에 값을 설정하고 연결하기 때문입니다. 기존 파라미터를 유지하면서 대체 파라미터의 이름을 지정하는 `ParameterDeprecation`을 `deprecation`에 설정하세요:
+
+```python
+from griptape_nodes.exe_types.core_types import Parameter, ParameterDeprecation, ParameterMode
+
+self.add_parameter(
+    Parameter(
+        name="image",
+        type="ImageArtifact",
+        input_types=["ImageArtifact"],
+        tooltip="Image to describe. Replaced by 'images'.",
+        allowed_modes={ParameterMode.INPUT},
+        hide=True,
+        deprecation=ParameterDeprecation(replacement="images", deprecation_message="Takes several images now."),
+    )
+)
+```
+
+두 필드 모두 선택 사항입니다. `replacement`는 같은 노드에서 대신 사용할 파라미터의 이름이며, `deprecation_message`는 변경 이유나 읽는 사람에게 필요한 안내를 적습니다.
+
+헬퍼 클래스(`ParameterImage`, `ParameterString`, ...)와 컨테이너(`ParameterList`, ...)도 `deprecation`을 받습니다:
+
+```python
+self.add_parameter(
+    ParameterImage(
+        name="image",
+        tooltip="Image to describe. Replaced by 'images'.",
+        hide=True,
+        deprecation=ParameterDeprecation(replacement="images"),
+    )
+)
+```
+
+`replacement`는 노드가 보유한 파라미터의 이름이어야 합니다. 그렇지 않으면 `DescribeNodeTypeRequest`가 경고를 보고하고 노드의 파라미터를 생략하므로, 노드가 처음 설명될 때 오타가 바로 드러납니다.
+
+`DescribeNodeTypeRequest`는 파라미터의 `deprecation` 필드에 이를 보고하므로 MCP 클라이언트와 내장 채팅은 새 워크플로우에서 지원 중단된 파라미터를 제외하고 대체 파라미터를 사용합니다. 이 정보는 노드가 생성될 때마다 노드의 코드에서 가져오며 저장된 워크플로우에는 절대 기록되지 않으므로 나중에 변경하거나 제거해도 안전합니다.
+
+`deprecation`은 파라미터에 레이블만 붙입니다. 에디터에서 숨기려면 `hide=True`를 사용하세요. 기존 값과 연결을 대체 파라미터로 옮기려면 `before_value_set`과 같은 라이프사이클 훅을 사용하세요. 이전 워크플로우를 여는 아티스트에게 알리려면 [지원 중단된 모델 마이그레이션 및 사용자 알림](execution_and_lifecycle.md#deprecated-model-migration-and-user-notification)에 설명된 대로 `ParameterMessage`를 표시하세요. 노드 전체를 지원 중단하려면 대신 라이브러리 JSON의 노드 `metadata`에 `deprecation`을 설정하세요.
 
 ## 일반적인 파라미터 패턴 (Common Parameter Patterns) {: #common-parameter-patterns }
 
@@ -867,6 +910,32 @@ self.add_parameter(
     )
 )
 ```
+
+### 다른 리스트에 의해 구동되는 리스트 (Lists Driven by Another List) {: #lists-driven-by-another-list }
+
+같은 노드에 있는 다른 리스트의 각 행마다 동일한 순서로 하나의 행을 유지하게 하려면 `driven_by`를 전달하세요. 드라이버(driver) 리스트를 먼저 선언해야 합니다. 노드가 선언하지 않은 드라이버를 지정하는 리스트는 오류를 발생시킵니다.
+
+```python
+self.add_parameter(ParameterList(name="cases", type="str", tooltip="Cases", allowed_modes={ParameterMode.INPUT}))
+self.add_parameter(
+    ParameterList(
+        name="optional_inputs",
+        type="any",
+        tooltip="Data to pass on for each case",
+        allowed_modes={ParameterMode.INPUT},
+        driven_by="cases",
+        label_from_driver_value=True,
+    )
+)
+```
+
+드라이버의 행이 변경되면 엔진이 피구동(driven) 행을 추가, 제거 및 재정렬하므로 두 리스트의 행 구성이 어긋나지 않습니다. 피구동 행의 이름은 드라이버 행에서 파생되므로 드라이버가 재정렬되어도 자신의 값과 연결을 유지합니다. 드라이버 행을 제거하면 해당 피구동 행과 거기에 연결된 모든 연결도 제거됩니다. 피구동 리스트의 행을 직접 추가, 제거 또는 재정렬하려는 요청은 거부됩니다. 여러 리스트가 동일한 드라이버를 지정할 수 있으며, 피구동 리스트가 다른 리스트를 구동할 수도 있습니다.
+
+피구동 행의 이름은 `<driven list>_for_<driver row name>` 형식이 됩니다. 이미 워크플로우에 자체 행 이름으로 저장되어 있는 리스트가 기본 이름 형식으로 전환되면 드라이버가 처음 변경될 때 기존 행과 그 값 및 연결을 잃게 됩니다. 이를 유지하려면 드라이버 행을 받아 피구동 행이 이미 가지고 있는 이름을 반환하는 함수인 `driven_row_name`을 전달하세요. 이 이름은 노드 내에서 고유해야 하며 동일한 드라이버 행에 대해 매번 같아야 합니다.
+
+기본적으로 피구동 행은 일반 리스트 행처럼 번호가 매겨집니다. `label_from_driver_value=True`를 설정하면 대신 드라이버 행의 값을 표시하며, 그 값이 비어 있는 동안에는 번호를 유지합니다.
+
+드라이버 옆의 피구동 리스트를 읽으려면 행 단위로 순회하며 이름으로 각 피구동 행(`<driven list>_for_<driver row name>`)을 조회하세요. 리스트 자체의 값은 빈 행을 건너뛰므로 짝이 어긋날 수 있습니다.
 
 ### UI에서 파라미터 순서 제어 (Controlling Parameter Order in the UI) {: #controlling-parameter-order-in-the-ui }
 

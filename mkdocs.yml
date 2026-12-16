@@ -54,6 +54,7 @@ nav:
   - 시작하기:                      # Get Started
       - 개요: index.md
       - 설치: installation.md
+      - 오프라인 및 프록시 설치: offline_and_proxy_installs.md
       - 제거: uninstalling.md
       - 아키텍처: architecture.md
       - 튜토리얼:
@@ -75,6 +76,7 @@ nav:
           - 노드 작업 가이드: guides/editor/working_with_nodes.md
           - 노드 그룹: guides/editor/node_groups.md
           - 워크플로우 실행: guides/editor/running_workflows.md
+          - 실행 취소 및 다시 실행: guides/editor/undo_and_redo.md
           - 미디어 뷰어 및 에디터: guides/editor/media_editors.md
           - 모델 및 라이브러리 관리: guides/editor/managing_models_and_libraries.md
           - 베타 기능: guides/editor/beta_features.md
@@ -98,9 +100,11 @@ nav:
           - 엔진 설정: guides/configuration.md
           - 트랜스포트: guides/transports.md
           - 에디터 로컬 실행: guides/local_editor.md
+          - 완전한 로컬 파이프라인 실행: guides/local_pipeline.md
           - 라이브러리: guides/libraries.md
           - 관리형 환경: guides/managed_environment.md
           - 다른 컴퓨터에서 노드 실행: guides/run_nodes_on_another_computer.md
+          - Griptape Cloud를 통한 원격 엔진 라이브러리 실행: guides/remote_engine_through_cloud.md
       - 프로젝트:
           - 개요: guides/projects/index.md
           - GUI에서 프로젝트 관리: guides/projects/gui_guide.md
@@ -118,7 +122,9 @@ nav:
       - 워크플로우:
           - 워크플로우 변수: guides/variables.md
           - 에셋 및 출력: guides/assets.md
+          - 템플릿: guides/templates.md
           - 워크플로우 버전: guides/workflow_versions.md
+          - 아티팩트 프로비넌스: guides/provenance.md
           - 워크플로우 게시(Publish): guides/publishing.md
       - MCP:
           - 개요: guides/mcp/index.md

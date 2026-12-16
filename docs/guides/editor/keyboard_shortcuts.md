@@ -72,6 +72,8 @@
 
 | 작업 | macOS | Windows / Linux |
 | --------------------------------- | --------------- | ---------------- |
+| 실행 취소 (Undo) | Cmd+Z | Ctrl+Z |
+| 다시 실행 (Redo) | Shift+Cmd+Z | Shift+Ctrl+Z |
 | 저장 | Cmd+S | Ctrl+S |
 | 다른 이름으로 저장 (Save As) | Shift+Cmd+S | Shift+Ctrl+S |
 | 새 버전으로 저장 (Save As New Version) | Option+Shift+S | Alt+Shift+S |
