@@ -200,6 +200,32 @@ Flow 노드가 없거나, 헤더가 없는 직접 작성한 파일)는 라이브
 - **라이브러리 수준에서 선언이 없는 것은 의도적으로 `STABLE`과 구별됩니다.** `lifecycle_stage` 선언이 없는 라이브러리는 "명시되지 않음" 상태이며, 소비하는 쪽은 `STABLE`로 조용히 가정하지 말고 이를 명시적으로 표시해야 합니다(`<No lifecycle stage provided by library author>`).
 - **노드 수준에서 선언이 없으면 "라이브러리의 단계를 상속"한다는 뜻입니다.** 노드 수준의 `lifecycle_stage`는 라이브러리의 값을 덮어씁니다.
 
+##### 노드 지원 중단하기 (Deprecating a node) {: #deprecating-a-node }
+
+노드를 폐기하려면 저장된 워크플로우가 계속 열릴 수 있도록 매니페스트에 노드를 유지한 채 해당 노드의 `metadata`에 `deprecation` 항목을 추가하세요:
+
+```json
+{
+  "class_name": "SeedanceVideoGeneration",
+  "file_path": "video/seedance_video_generation.py",
+  "metadata": {
+    "category": "video",
+    "description": "Generates a video with the Seedance 1.x models.",
+    "display_name": "Seedance Video Generation",
+    "deprecation": {
+      "deprecation_message": "Use Seedance 2.0 Video Generation instead.",
+      "removal_version": "2.0.0"
+    }
+  }
+}
+```
+
+두 필드 모두 선택 사항입니다. 메시지에는 대체할 노드의 이름을 지정하세요. 에디터는 노드의 Deprecated 배지와 문서 페이지에 이 메시지를 표시합니다.
+
+노드 수준의 `lifecycle_stage`를 `DEPRECATED`로 설정해도 메시지 없이 노드가 지원 중단으로 표시됩니다. 아티스트에게 대신 사용할 노드를 안내할 수 있으므로 `deprecation`을 사용하는 것이 좋습니다.
+
+엔진은 지원 중단된 노드를 라이브러리의 문제(problems) 목록이 아니라 `LoadLibraryMetadataFromFileResultSuccess`의 `deprecated_nodes` 목록으로 전달합니다. 따라서 지원 중단된 노드 외에 다른 문제가 없는 라이브러리는 정상(healthy) 상태로 로드되며, 클라이언트는 지원 중단된 노드를 오류가 아닌 안내로 표시할 수 있습니다. 지원 중단된 라이브러리의 단계만 상속받은 노드는 라이브러리 자체의 단계가 이미 이를 나타내므로 이 목록에 포함되지 않습니다.
+
 #### `model_catalog` {: #model_catalog }
 
 라이브러리의 노드가 사용할 수 있는 서드파티 모델에 대한 라이브러리 수준 선언이며, `provider → model` 레지스트리로 구성됩니다. 두 수준의 식별자는 모두 딕셔너리 키입니다(키 자체가 노드 참조와 관리자 정책에서 쓰이는 안정적인 핸들입니다). 각 항목은 UI용 `display_name`과 선택적인 `terms_url`, `notes`를 가집니다. 각 `Model`은 추가로 `key_support`(필수), 선택적인 `family` 그룹 태그, 선택적인 업스트림 `provider_model_id`를 선언합니다.

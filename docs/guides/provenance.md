@@ -85,7 +85,7 @@ griptape-nodes-provenance/
 "capture_policy": "full_workflow_snapshot"
 "relationship": "produced"
 "engine_version": "v0.114.0"
-"summary_line": "Edit Image [EditImage, Provenance Demo 0.1.0] in 'provenance_demo_workflow' — output_file='edited_image.png' → {outputs}/images/edited_image_v001.png"
+"summary_line": "Edit Image [EditImage, Provenance Demo 0.1.0] in 'provenance_demo_workflow' — image='{outputs}/images/made_image_v001.png' → {outputs}/images/edited_image_v001.png"
 
 # The saved file's identity: final on-disk truth for this save event.
 "artifact":
@@ -108,14 +108,7 @@ griptape-nodes-provenance/
 # here (and named in parameters_omitted) but present in the payload, when the
 # payload holds the node.
 "parameters_preview":
-  "image":
-    "$type": "griptape.artifacts.image_url_artifact:ImageUrlArtifact"
-    "type": "ImageUrlArtifact"
-    "id": "7aaad6ffbde4410fae20d03b53a74c3c"
-    "reference":
-    "meta": {}
-    "name": "7aaad6ffbde4410fae20d03b53a74c3c"
-    "value": "{outputs}/images/made_image_v001.png"
+  "image": "{outputs}/images/made_image_v001.png"
   "blur_radius": 3.0
   "output_file": "edited_image.png"
 
@@ -183,7 +176,7 @@ griptape-nodes-provenance/
 | `summary_line`          | 노드, 라이브러리, 워크플로우, 저장된 파일의 이름을 한 줄로 요약합니다.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `artifact`              | 저장된 파일 정보입니다. 파일이 저장된 실제 위치, 프로젝트 경로(동일한 프로젝트를 가진 모든 머신에서 작동하는 `{outputs}/...` 등), 파일 이름, 크기, 콘텐츠 해시를 담고 있습니다. `extension_coerced_from`은 Griptape Nodes가 파일의 실제 내용에 맞춰 확장자를 변경했을 때 나타나며, 노드가 원래 요청했던 확장자를 보유합니다.                                                                                                                                |
 | `producing_node`        | 파일을 저장한 노드, 그 타입, 출처 라이브러리 및 버전입니다. `identity_source`는 노드가 자신을 명시한 경우 `explicit`이고, 저장 요청에 노드가 명시되지 않아 실행 중이던 노드를 기록한 경우 `inferred_resolving_node`입니다(여러 노드가 동시에 실행될 때는 이 추정이 틀릴 수 있으며 라이브러리나 버전 정보가 없습니다). 노드를 식별할 수 없을 때는 생략되며, 이 경우 레코드에 미리보기, `sources`, 노드 사본이 포함되지 않습니다. |
-| `parameters_preview`    | 프롬프트, 모델, 시드, 블러 반경 등 저장 시점의 노드 설정을 읽기 쉬운 형태로 보여줍니다. 열람 전용이며 정확한 값은 `payload`에 들어 있습니다.                                                                                                                                                                                                                                                                                                                 |
+| `parameters_preview`    | 프롬프트, 모델, 시드, 블러 반경 등 저장 시점의 노드 설정을 읽기 쉬운 형태로 보여줍니다. 미디어 파일은 경로로 표시되고, 메모리에 보관된 이미지는 `ImageArtifact 'render.png' (300 KB)`처럼 이름과 크기가 있는 한 줄로 표시됩니다. 열람 전용이며 정확한 값은 `payload`에 들어 있습니다. |
 | `parameters_omitted`    | 노드의 라이브러리가 미리보기에서 제외한 설정들의 이름입니다. 제외된 항목이 없으면 생략됩니다.                                                                                                                                                                                                                                                                                                                                                                |
 | `workflow`              | 노드가 실행된 워크플로우와 그 생성 및 수정 날짜입니다. 워크플로우가 저장된 적이 없거나 워크플로우 외부에서 파일이 저장된 경우에는 생략됩니다.                                                                                                                                                                                                                                                                                                                |
 | `situation`             | 파일 저장 시 거친 저장 규칙과 거기에 채워진 변수 값들입니다.                                                                                                                                                                                                                                                                                                                                                                                                 |

@@ -135,12 +135,12 @@ fallback: save_file
 ### `save_static_file` {: #save_static_file }
 
 ```
-macro:    {workflow_dir?:/}{static_files_dir}/{file_name_base}.{file_extension}
+macro:    {workflow_dir?:/}{static_files_dir}/{file_name_base}{###?:^_}.{file_extension}
 policy:   overwrite, create_dirs: true
 fallback: save_file
 ```
 
-정적 파일 관리자가 정적 에셋을 저장할 때 사용됩니다. 파일은 현재 워크플로우 디렉터리의 `static_files_dir` 하위 디렉터리에 저장됩니다. 재생성 시 기존 파일을 덮어씁니다.
+정적 파일 관리자가 정적 에셋을 저장할 때 사용됩니다. 파일은 현재 워크플로우 디렉터리의 `static_files_dir` 하위 디렉터리에 저장됩니다. 재생성 시 기존 파일을 덮어씁니다. 대신 `create_new` 정책으로 저장하는 노드는 기존 파일을 유지하고 이름 충돌 시 패딩된 이름을 받습니다(`image.png` 다음 `image_001.png`, `image_002.png`). 레거시 템플릿으로 생성된 프로젝트는 여기서 `{file_name_base}.{file_extension}`을 사용하므로 충돌 시 `image_1.png`로 이름이 지정됩니다.
 
 ### `save_temp_file` {: #save_temp_file }
 

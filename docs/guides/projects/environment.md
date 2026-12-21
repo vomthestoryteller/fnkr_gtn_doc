@@ -82,7 +82,7 @@ environment:
 `save_static_file` 상황은 `workflow_dir`와 `static_files_dir`를 사용합니다:
 
 ```
-{workflow_dir?:/}{static_files_dir}/{file_name_base}.{file_extension}
+{workflow_dir?:/}{static_files_dir}/{file_name_base}{###?:^_}.{file_extension}
 ```
 
 `workflow_dir`를 사용할 수 있는 경우 정적 파일은 워크플로우 폴더의 하위 디렉터리로 들어갑니다. 그렇지 않은 경우 `{workflow_dir?:/}` 블록이 생략되고 경로는 작업 공간 상대 경로가 됩니다.

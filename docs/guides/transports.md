@@ -24,6 +24,34 @@ Griptape Nodes 엔진은 워크플로우를 실행하는 프로그램입니다. 
 
 로컬 트랜스포트(`local_socket`, `websocket_direct`, `http_direct`)는 엔진에 라이선스 또는 Griptape Cloud API 키(`GT_CLOUD_API_KEY`, `gtn init`이 설정)가 있을 때만 시작됩니다. 둘 다 없으면 엔진은 해당 트랜스포트에 필요하다는 로그를 남기고 트랜스포트를 켜지 않습니다.
 
+## 자격 증명 (Credentials) {: #credentials }
+
+자체 서버가 루프백(loopback, 기본값)에 있을 때 에디터는 자동으로 자신을 인증하므로 거기에는 별도로 설정할 것이 없습니다. 루프백이 아닌 주소에 바인딩된 경우에는 `/local-config.json`이 `engineAccessToken: null`을 제공하므로 에디터에도 보낼 토큰이 없습니다. 이 섹션의 나머지 내용은 사용자가 직접 만든 스크립트, DCC 패널 및 커스텀 프런트엔드를 위한 것입니다.
+
+`websocket_direct` 또는 `http_direct`에 대한 모든 연결은 자격 증명(엔진 액세스 토큰 또는 Griptape Cloud 연결 권한(connect grant))을 제시해야 합니다. 이는 브라우저에 열려 있는 웹 페이지와 다른 컴퓨터의 접근을 차단합니다. 단, 사용자의 컴퓨터에서 실행되는 프로그램을 막지는 못합니다. 에디터 서버가 `127.0.0.1`에 바인딩되어 있으면 다른 사용자 계정으로 실행되는 프로그램을 포함해 해당 컴퓨터의 모든 프로그램이 에디터 서버에서 토큰을 읽을 수 있습니다.
+
+에디터의 **Settings > MCP Servers > Connect Other Apps**에서 토큰을 가져오세요([토큰 (Token)](mcp/external_clients.md#token) 참조). 이 토큰은 MCP뿐만 아니라 모든 트랜스포트에서 작동합니다.
+
+- **브라우저 외부의 모든 클라이언트**(스크립트, DCC 패널, 커스텀 프런트엔드)는 WebSocket 업그레이드 또는 HTTP 요청 시 `Authorization: Bearer <token>` 헤더로 이를 전송합니다. 연결 권한(connect grant)은 `http_direct`에서만 해당 헤더에 들어갑니다. `websocket_direct`에서 업그레이드에 담긴 연결 권한은 외부에서 연결해 들어오는 다른 엔진용이므로, 일반 클라이언트는 아래의 `authenticate` 프레임으로 연결 권한을 보냅니다.
+
+- **`websocket_direct`에 연결하는 브라우저**는 WebSocket 업그레이드 시 헤더를 설정할 수 없으므로, 대신 연결의 첫 번째 프레임으로 자격 증명을 전송합니다:
+
+    ```json
+    {"type": "authenticate", "payload": {"credential": "<token>"}}
+    ```
+
+    엔진은 `{"type": "authenticated"}`로 응답하며 그때까지는 다른 프레임을 처리하지 않습니다. `http_direct`에 POST 요청을 보내는 브라우저는 WebSocket 업그레이드가 아니므로 다른 클라이언트와 마찬가지로 `Authorization` 헤더를 전송합니다.
+
+| 자격 증명 전송 위치                        | 거부 동작                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `websocket_direct`, 업그레이드 `Origin`    | 업그레이드가 Griptape Nodes 에디터가 아니거나 `transport_allowed_origins`에 나열되지 않은 `Origin`(브라우저 페이지)을 지정하면 자격 증명을 확인하기 전에 `403`으로 업그레이드가 거부됩니다. 스크립트나 DCC 패널처럼 `Origin`을 보내지 않는 클라이언트는 영향을 받지 않습니다.                    |
+| `http_direct`, `Authorization` 헤더        | 누락되었거나 유효하지 않은 자격 증명에 대해서는 `WWW-Authenticate: Bearer`와 함께 `401`을 반환합니다. 만료되었거나 다른 엔진 또는 조직용이거나 엔진이 아직 확인할 수 없는 연결 권한에 대해서는 `403`을 반환합니다.                                                                             |
+| `websocket_direct`, `Authorization` 헤더   | WebSocket이 열리기 전에 업그레이드가 거부됩니다(유효하지 않은 토큰은 `401`, `http_direct`와 동일하게 거부된 연결 권한은 `403`). 여기의 연결 권한은 외부에서 연결해 들어오는 다른 엔진만 허용하므로, 이를 보낸 클라이언트가 `identify` 프레임 이외의 것을 보내면 `1008`로 연결이 닫힙니다. |
+| `websocket_direct`, `authenticate` 프레임  | 자격 증명이 누락되었거나 유효하지 않거나 거부된 경우, `authenticate` 이외의 프레임을 먼저 보낸 경우, 또는 5초 이내에 프레임을 보내지 않은 경우 `4401`로 연결이 닫힙니다.                                                                                                                       |
+| `websocket_direct`, `authenticate` 프레임  | 엔진이 아직 자격 증명을 확인할 수 없을 때(엔진이 Griptape Cloud에 등록되기 전의 연결 권한이거나 읽을 수 없는 토큰인 경우) `1013`으로 연결이 닫힙니다. 연결을 다시 시도하세요.                                                                                                                   |
+
+자격 증명을 전혀 보낼 수 없는 클라이언트의 경우, `GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false`를 설정하면 로컬 프록시나 터널을 통하는 경우를 포함하여 루프백을 통해 엔진에 도달하는 연결을 자격 증명 없이도 허용합니다(그 외의 경로로 도착하는 연결에는 여전히 자격 증명이 필요함). 이 설정은 안전하지 않습니다. 이 컴퓨터에서 실행되는 모든 프로그램이 엔진을 제어할 수 있게 됩니다. 아래의 origin 검사는 여전히 적용됩니다.
+
 ## 트랜스포트 켜고 끄기 (Turning transports on and off) {: #turning-transports-on-and-off }
 
 트랜스포트는 `griptape_nodes_config.json` 파일의 `transports` 키 아래에 트랜스포트 이름별로 설정합니다. 변경하려는 트랜스포트만 지정하면 되며, 나머지는 기본값을 유지합니다. 예를 들어 두 직접(direct) 트랜스포트를 모두 켜려면 다음과 같이 합니다.
@@ -46,22 +74,22 @@ GTN_CONFIG_TRANSPORTS__HTTP_DIRECT__ENABLED=true gtn
 GTN_CONFIG_TRANSPORTS__WEBSOCKET_DIRECT__PORT=19125 gtn
 ```
 
-`allowed_origins`는 목록이므로 다른 목록 설정과 마찬가지로 구성 파일에서만 설정할 수 있습니다. 환경 변수로 설정하면 경고와 함께 `http_direct`가 꺼집니다.
+`transport_allowed_origins`는 목록이므로 다른 목록 설정과 마찬가지로 구성 파일에서만 설정할 수 있습니다. 환경 변수로 설정한 값은 목록이 아니므로 로그에 오류를 남기고 무시되며, 트랜스포트는 에디터 자체의 origin만 허용합니다.
 
 ### 설정 (Settings) {: #settings }
 
-| 설정                                        | 기본값                               | 설명                                                                                                                                                        |
-| ------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `transports.local_socket.enabled`           | `true`                               | 로컬 소켓(Windows에서는 명명된 파이프)을 제공합니다.                                                                                                        |
-| `transports.websocket_direct.enabled`       | `false`                              | 로컬 WebSocket을 제공합니다.                                                                                                                                |
-| `transports.websocket_direct.host`          | `127.0.0.1`                          | 수신 대기할 주소입니다.                                                                                                                                     |
-| `transports.websocket_direct.port`          | `18125`                              | 수신 대기할 포트입니다.                                                                                                                                     |
-| `transports.websocket_direct.advertise_url` | 없음                                 | 수신 대기 주소와 다를 때, 다른 프로그램이 이 엔진에 접속하는 데 사용해야 하는 `ws://` 또는 `wss://` 주소입니다(아래 참조).                                  |
-| `transports.http_direct.enabled`            | `false`                              | 로컬 HTTP 엔드포인트를 제공합니다.                                                                                                                          |
-| `transports.http_direct.host`               | `127.0.0.1`                          | 수신 대기할 주소입니다.                                                                                                                                     |
-| `transports.http_direct.port`               | `18126`                              | 수신 대기할 포트입니다.                                                                                                                                     |
-| `transports.http_direct.allowed_origins`    | `[]`                                 | Griptape Nodes 에디터 외에 브라우저에서 `http_direct`를 호출할 수 있도록 허용할 웹 페이지입니다. [웹 페이지에서 호출하기](#calling-from-a-web-page)를 참조하세요. |
-| `transports.websocket_api.enabled`          | API 키가 있으면 `true`, 없으면 `false` | 원격 에디터가 이 엔진에 접속할 수 있도록 Griptape Cloud에 연결합니다. `GT_CLOUD_API_KEY`가 필요합니다.                                                      |
+| 설정                                        | 기본값                               | 설명                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `transports.local_socket.enabled`           | `true`                               | 로컬 소켓(Windows에서는 명명된 파이프)을 제공합니다.                                                                                                                                                                                                                                                               |
+| `transports.websocket_direct.enabled`       | `false`                              | 로컬 WebSocket을 제공합니다.                                                                                                                                                                                                                                                                                       |
+| `transports.websocket_direct.host`          | `127.0.0.1`                          | 수신 대기할 주소입니다.                                                                                                                                                                                                                                                                                            |
+| `transports.websocket_direct.port`          | `18125`                              | 수신 대기할 포트입니다.                                                                                                                                                                                                                                                                                            |
+| `transports.websocket_direct.advertise_url` | 없음                                 | 수신 대기 주소와 다를 때, 다른 프로그램이 이 엔진에 접속하는 데 사용해야 하는 `ws://` 또는 `wss://` 주소입니다(아래 참조).                                                                                                                                                                                         |
+| `transports.http_direct.enabled`            | `false`                              | 로컬 HTTP 엔드포인트를 제공합니다.                                                                                                                                                                                                                                                                                 |
+| `transports.http_direct.host`               | `127.0.0.1`                          | 수신 대기할 주소입니다.                                                                                                                                                                                                                                                                                            |
+| `transports.http_direct.port`               | `18126`                              | 수신 대기할 포트입니다.                                                                                                                                                                                                                                                                                            |
+| `transports.websocket_api.enabled`          | API 키가 있으면 `true`, 없으면 `false` | 원격 에디터가 이 엔진에 접속할 수 있도록 Griptape Cloud에 연결합니다. `GT_CLOUD_API_KEY`가 필요합니다.                                                                                                                                                                                                             |
+| `transport_allowed_origins`                 | `[]`                                 | Griptape Nodes 에디터 외에 브라우저에서 `websocket_direct` 또는 `http_direct`를 호출할 수 있도록 허용할 웹 페이지입니다. 엔진의 [MCP 서버](mcp/external_clients.md)도 이 목록에 없는 origin의 브라우저 페이지를 거부하지만 CORS 헤더를 보내지 않으므로 어떤 페이지도 호출할 수 없습니다. `transports` 아래에 중첩되지 않는 최상위 설정입니다. [웹 페이지에서 호출하기](#calling-from-a-web-page)를 참조하세요. |
 
 `advertise_url`은 엔진이 한 주소에서 수신 대기하지만 다른 주소로 접속되는 경우에 중요합니다. 예를 들어 컨테이너에서 실행하거나, 포트 매핑 뒤에 있거나, `0.0.0.0`에서 수신 대기하는 경우입니다. 예: `"advertise_url": "ws://render-node-12.local:18125"`.
 
@@ -69,11 +97,11 @@ GTN_CONFIG_TRANSPORTS__WEBSOCKET_DIRECT__PORT=19125 gtn
 
     기본 호스트인 `127.0.0.1`은 같은 머신에서의 연결만 허용합니다. `host`를 `0.0.0.0` 또는 네트워크 주소로 설정하면 해당 포트에 접근할 수 있는 모든 머신이 엔진에 요청을 보낼 수 있습니다. 신뢰할 수 있는 네트워크에서만 이렇게 설정하세요.
 
-    `127.0.0.1`에서도 머신에서 실행 중인 모든 프로그램이 로컬 트랜스포트에 연결할 수 있습니다. 사용하는 트랜스포트만 켜세요.
+    `127.0.0.1`에서도 머신에서 실행 중인 모든 프로그램이 엔진 액세스 토큰을 얻어 로컬 트랜스포트에 연결할 수 있습니다. 사용하는 트랜스포트만 켜세요.
 
 ### 설정이 잘못된 경우 (When a setting is wrong) {: #when-a-setting-is-wrong }
 
-엔진은 시작할 때 각 트랜스포트의 설정을 확인합니다. 포트가 범위를 벗어나거나 `allowed_origins` 항목이 origin 형식이 아닌 것처럼 값이 잘못된 트랜스포트는 **꺼지며**, 엔진은 해당 트랜스포트와 문제를 알리는 경고를 로그에 남깁니다. 다른 트랜스포트는 계속 시작됩니다. 철자가 틀린 설정 이름이나 엔진이 알지 못하는 트랜스포트 이름은 경고와 함께 무시됩니다.
+엔진은 시작할 때 각 트랜스포트의 설정을 확인합니다. 포트가 범위를 벗어난 것처럼 값이 잘못된 트랜스포트는 **꺼지며**, 엔진은 해당 트랜스포트와 문제를 알리는 경고를 로그에 남깁니다. origin 형식이 아닌 `transport_allowed_origins` 항목은 로그에 오류를 남기고 제외되며 트랜스포트는 켜진 상태로 유지됩니다. 다른 트랜스포트는 계속 시작됩니다. 철자가 틀린 설정 이름이나 엔진이 알지 못하는 트랜스포트 이름은 경고와 함께 무시됩니다.
 
 Griptape Cloud API 키 없이 `websocket_api`를 켜면 역시 경고와 함께 꺼진 상태로 유지됩니다.
 
@@ -205,11 +233,12 @@ gtn request '{"request_type": "ListFlowsInCurrentContextRequest"}'
 
 ### 파이프라인 스크립트에서 워크플로우 실행하기 (Kick off a workflow from a pipeline script) {: #kick-off-a-workflow-from-a-pipeline-script }
 
-렌더 팜의 후처리(post-job) 스크립트, 게시(publish) 훅, 웹훅은 보통 "시작"만 알리면 됩니다. `http_direct`를 켜면 `curl` 호출 한 번으로 가능합니다.
+렌더 팜의 후처리(post-job) 스크립트, 게시(publish) 훅, 웹훅은 보통 "시작"만 알리면 됩니다. `http_direct`를 켜면 `curl` 호출 한 번으로 가능합니다(`<token>`은 [자격 증명](#credentials) 참조).
 
 ```bash
 curl -X POST http://127.0.0.1:18126/events \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
   -d '{
         "type": "EventRequest",
         "payload": {
@@ -234,7 +263,7 @@ curl -X POST http://127.0.0.1:18126/events \
 
 ### DCC 패널 또는 커스텀 프런트엔드 연결하기 (Connect a DCC panel or custom frontend) {: #connect-a-dcc-panel-or-custom-frontend }
 
-Nuke, Maya, Houdini 내부의 패널이나 직접 만든 앱은 `websocket_direct` 연결을 열어 둔 채 요청을 보내고, 결과와 진행 상황을 실시간으로 받을 수 있습니다. 다음은 `websockets` 패키지를 사용하는 최소한의 Python 클라이언트입니다.
+Nuke, Maya, Houdini 내부의 패널이나 직접 만든 앱은 `websocket_direct` 연결을 열어 둔 채 요청을 보내고, 결과와 진행 상황을 실시간으로 받을 수 있습니다. 다음은 업그레이드에 [자격 증명](#credentials)을 포함한, `websockets` 패키지를 사용하는 최소한의 Python 클라이언트입니다. `additional_headers`에는 `websockets` 14 이상이 필요하며, DCC에 내장된 Python에서 여전히 흔히 쓰이는 이전 릴리스에서는 대신 `extra_headers`를 사용합니다.
 
 ```python
 import asyncio
@@ -244,7 +273,10 @@ import websockets
 
 
 async def main():
-    async with websockets.connect("ws://127.0.0.1:18125") as ws:
+    async with websockets.connect(
+        "ws://127.0.0.1:18125",
+        additional_headers={"Authorization": "Bearer <token>"},
+    ) as ws:
         await ws.send(json.dumps({"type": "subscribe", "topic": "my-panel/response", "payload": {}}))
         await ws.send(
             json.dumps(
@@ -274,27 +306,25 @@ asyncio.run(main())
 
 ### 웹 페이지에서 호출하기 (Calling from a web page) {: #calling-from-a-web-page }
 
-"Run" 버튼이 있는 작은 스튜디오 대시보드 같은 브라우저 페이지는 `http_direct`로 POST할 수 있습니다. 브라우저는 엔진이 신뢰하는 origin에서만 이를 허용합니다. Griptape Nodes 에디터는 항상 신뢰되며, 직접 만든 페이지의 origin은 `allowed_origins`에 추가하세요.
+"Run" 버튼이 있는 작은 스튜디오 대시보드 같은 브라우저 페이지는 `http_direct`로 POST할 수 있습니다. 브라우저는 엔진이 신뢰하는 origin에서만 이를 허용합니다. Griptape Nodes 에디터는 항상 신뢰되며, 직접 만든 페이지의 origin은 `transport_allowed_origins`에 추가하세요.
 
 ```json
 {
     "transports": {
-        "http_direct": {
-            "enabled": true,
-            "allowed_origins": ["http://localhost:3000", "https://dashboard.example.com"]
-        }
-    }
+        "http_direct": {"enabled": true}
+    },
+    "transport_allowed_origins": ["http://localhost:3000", "https://dashboard.example.com"]
 }
 ```
 
-origin은 스킴, 호스트, 포트만으로 구성됩니다(`https://dashboard.example.com/admin/`이 아니라 `https://dashboard.example.com`). 방문하는 모든 웹 페이지가 엔진에 요청을 보낼 수 있게 되므로 `*`는 허용되지 않습니다. `*`나 경로가 포함된 것처럼 단순한 origin이 아닌 항목이 있으면 경고와 함께 `http_direct`가 꺼집니다.
+origin은 스킴, 호스트, 포트만으로 구성됩니다(`https://dashboard.example.com/admin/`이 아니라 `https://dashboard.example.com`). 방문하는 모든 웹 페이지가 엔진에 요청을 보낼 수 있게 되므로 `*`는 허용되지 않습니다. `*`나 경로가 포함된 것처럼 단순한 origin이 아닌 항목은 로그에 오류를 남기고 제외되어 아무것도 허용하지 않으며, 목록의 나머지 항목은 그대로 적용됩니다.
 
-페이지에서는 다음과 같이 호출합니다.
+페이지에서는 [자격 증명](#credentials)의 자격 증명을 포함하여 다음과 같이 호출합니다.
 
 ```javascript
 await fetch("http://127.0.0.1:18126/events", {
   method: "POST",
-  headers: {"Content-Type": "application/json"},
+  headers: {"Content-Type": "application/json", "Authorization": "Bearer <token>"},
   body: JSON.stringify({
     type: "EventRequest",
     payload: {
@@ -308,7 +338,7 @@ await fetch("http://127.0.0.1:18126/events", {
 });
 ```
 
-엔진은 다른 origin의 페이지를 `403`으로 거부합니다. 브라우저는 이를 페이지에 네트워크 오류로 보고하며, 브라우저의 개발자 도구에서 `403`과 페이지를 허용하는 데 필요한 설정을 확인할 수 있습니다. `curl`처럼 브라우저 밖의 스크립트와 프로그램은 `allowed_origins`의 영향을 받지 않습니다.
+엔진은 다른 origin의 페이지를 `403`으로 거부합니다. 브라우저는 이를 페이지에 네트워크 오류로 보고하며, 브라우저의 개발자 도구에서 `403`과 페이지를 허용하는 데 필요한 설정을 확인할 수 있습니다. `curl`처럼 브라우저 밖의 스크립트와 프로그램은 `transport_allowed_origins`의 영향을 받지 않지만, [자격 증명](#credentials)에 설명된 자격 증명은 여전히 필요합니다.
 
 ### 다른 머신의 엔진에 접속하기 (Reach an engine on another machine) {: #reach-an-engine-on-another-machine }
 
@@ -318,17 +348,18 @@ await fetch("http://127.0.0.1:18126/events", {
 
 `http_direct`는 `Content-Type: application/json`과 함께 `POST /` 또는 `POST /events`를 받습니다. 본문은 `gtn request`가 받는 짧은 형식이 아니라 [요청 보내기](#sending-requests)에 나온 전체 요청 메시지여야 합니다. 다른 형식의 본문도 `202`를 받지만 아무것도 실행되지 않으며 엔진은 오류를 로그에 남깁니다.
 
-| 응답  | 의미                                                                                                                                    |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `202` | 수락됨. 본문에 라이선스가 거부한 요청이 `{"denials": [...]}` 형태로 나열됩니다.                                                         |
-| `400` | 본문이 유효한 JSON이 아니거나, JSON 객체가 아니거나, 양방향 트랜스포트만 받는 `subscribe` 메시지입니다.                                 |
-| `403` | 거부됨. 페이지의 origin이 `allowed_origins`에 없거나, 라이선스가 연결을 거부했거나, 메시지의 모든 요청을 거부했습니다.                  |
-| `404` | 경로가 `/` 또는 `/events`가 아닙니다.                                                                                                   |
-| `405` | 메서드가 `POST`가 아닙니다.                                                                                                             |
-| `408` | 본문이 도착하는 데 30초 넘게 걸렸습니다.                                                                                                |
-| `413` | 본문이 64 MiB보다 큽니다.                                                                                                               |
-| `415` | `Content-Type`이 `application/json`이 아닙니다.                                                                                         |
-| `503` | 엔진이 지금은 요청을 받을 수 없습니다. 다시 시도하세요.                                                                                 |
+| 응답  | 의미                                                                                                                                                                                                               |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `202` | 수락됨. 본문에 라이선스가 거부한 요청이 `{"denials": [...]}` 형태로 나열됩니다.                                                                                                                                    |
+| `400` | 본문이 유효한 JSON이 아니거나, JSON 객체가 아니거나, 양방향 트랜스포트만 받는 `subscribe` 메시지입니다.                                                                                                            |
+| `401` | 자격 증명이 누락되었거나 유효하지 않습니다. [자격 증명](#credentials)을 참조하세요. 응답에 `WWW-Authenticate: Bearer`가 포함됩니다.                                                                                |
+| `403` | 거부됨. 페이지의 origin이 `transport_allowed_origins`에 없거나, 연결 권한(connect grant)이 만료되었거나 다른 엔진/조직용이거나 아직 확인할 수 없거나, 라이선스가 연결을 거부했거나 메시지의 모든 요청을 거부했습니다. |
+| `404` | 경로가 `/` 또는 `/events`가 아닙니다.                                                                                                                                                                              |
+| `405` | 메서드가 `POST`가 아닙니다.                                                                                                                                                                                        |
+| `408` | 본문이 도착하는 데 30초 넘게 걸렸습니다.                                                                                                                                                                           |
+| `413` | 본문이 64 MiB보다 큽니다.                                                                                                                                                                                          |
+| `415` | `Content-Type`이 `application/json`이 아닙니다.                                                                                                                                                                    |
+| `503` | 엔진이 지금은 요청을 받을 수 없습니다. 다시 시도하세요.                                                                                                                                                            |
 
 ## 관련 문서 (Related pages) {: #related-pages }
 

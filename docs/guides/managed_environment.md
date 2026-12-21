@@ -121,6 +121,34 @@ Python은 `PYTHONPATH` 폴더를 엔진 자체 패키지보다 먼저 검색하�
 export GTN_APPEND_PYTHONPATH="/opt/pipeline/python:/opt/tools/python"
 ```
 
+## 읽기 전용 폴더의 라이브러리 (Libraries in read-only folders) {: #libraries-in-read-only-folders }
+
+네트워크 드라이브처럼 아티스트가 쓸 수 없는 폴더에 있는 라이브러리를 공유할 수 있습니다. 이는 `library.provisioned_by`가 기본값인 `engine`일 때 적용됩니다. `environment`일 때는 엔진이 Python 환경을 전혀 빌드하지 않습니다.
+
+경로로 등록된 각 라이브러리에 대해 엔진은 편집용 `.venv`와 노드 실행용 `.venv-exec` 두 개의 Python 환경을 빌드합니다. 경로로 등록된 라이브러리는 `GTN_LIBRARY_PATHS` 또는 `libraries_to_register`에 나열되었거나 **Add Library**로 추가된 라이브러리입니다. 기본적으로 두 환경 모두 라이브러리의 `griptape_nodes_library.json` 옆에 생성됩니다.
+
+### 환경이 생성될 위치 선택하기 {: #choose-where-environments-go }
+
+`library.environments_directory`를 엔진이 쓸 수 있는 폴더로 설정하세요:
+
+```bash
+export GTN_CONFIG_LIBRARY__ENVIRONMENTS_DIRECTORY=/local/gtn_environments
+```
+
+각 라이브러리는 해당 폴더 안에 라이브러리 이름과 위치에서 파생된 짧은 코드로 명명된 자체 폴더를 갖게 됩니다. 상대 경로는 워크스페이스를 기준으로 해석됩니다. 변경 사항을 적용하려면 엔진을 재시작하세요.
+
+엔진이 이미 라이브러리 옆에 빌드해 둔 환경은 그대로 그 자리에 남습니다. 라이브러리를 초기화(Reset)해도 그 환경들은 제거되지 않으므로 더 이상 필요하지 않으면 직접 삭제하세요. 패키지 이름으로 설치된 라이브러리는 영향을 받지 않으며, `GTN_ENGINE_DATA_DIR`로 이동시킬 수 있는 엔진 데이터 디렉터리에 위치합니다.
+
+### 설정하지 않은 경우 {: #without-the-setting }
+
+macOS와 Linux에서는 라이브러리의 폴더가 읽기 전용이면 엔진이 이를 감지합니다. 대신 엔진 데이터 디렉터리 내부의 `library_environments/<library>-<code>/`에 환경을 빌드하고 어디에 생성되었는지 로그에 남깁니다. Windows에서는 이 동작이 수행되지 않으므로 `library.environments_directory`를 직접 설정하세요.
+
+### 사전에 빌드된 환경 {: #environments-built-ahead-of-time }
+
+누군가 읽기 전용 라이브러리 옆에 작동하는 `.venv`를 미리 빌드해 두었다면, 라이브러리에 필요한 모든 패키지가 이미 들어 있는 한 엔진은 이를 그대로 사용합니다. 엔진은 폴더에 쓰거나 온라인에 연결하지 않고 이를 확인합니다. 누락된 패키지가 있으면 라이브러리 로드에 실패하며, 오류 메시지를 통해 `library.environments_directory`를 설정하도록 안내합니다.
+
+환경에 이미 라이브러리들이 필요로 하는 모든 패키지가 들어 있다면 [`library.provisioned_by`](#libraryprovisioned_by)에 설명된 대로 대신 `library.provisioned_by`를 `environment`로 설정하세요.
+
 ## 예제 런처 (Example launcher) {: #example-launcher }
 
 런처는 변수를 설정하고, 준비된 환경 안에서 엔진을 시작하기만 하면 됩니다:

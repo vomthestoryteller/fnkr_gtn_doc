@@ -33,7 +33,11 @@ Griptape Cloud 이외의 각 제공자에는 세 가지 제어 기능이 있습�
 
 <!-- TODO(#5095): screenshot showing the toggle, edit, and delete controls on a provider row -->
 
-## 채팅 사이드바에서 제공자 사용하기
+## 프로젝트 또는 작업 공간에서 설정한 제공자 목록 (Provider Lists Set by a Project or Workspace) {: #provider-lists-set-by-a-project-or-workspace }
+
+프로젝트 또는 작업 공간 구성 파일은 예를 들어 팀이 공유하는 제공자를 표준화하기 위해 자체 `agent.providers` 목록(및 `agent.active_provider` 기본값)을 제공할 수 있습니다. 이렇게 설정된 경우 해당 구성 파일이 전체 목록을 소유하게 됩니다. **AI Providers** 섹션에는 해당 제공자들이 읽기 전용으로 표시되며, 프로젝트 또는 작업 공간에서 `agent.providers` 설정을 중단할 때까지 **+ Add Provider**, 편집 및 삭제를 사용할 수 없습니다.
+
+## 채팅 사이드바에서 제공자 사용하기 {: #using-a-provider-in-the-chat-sidebar }
 
 제공자가 활성화되면 해당 모델이 에이전트의 **Model** 드롭다운에 제공자 이름별로 그룹화되어 표시됩니다. 모델을 클릭하면 즉시 해당 모델로 전환됩니다.
 

@@ -10,29 +10,27 @@ Griptape Nodes는 외부 에이전트(Claude Desktop, Claude Code, Cursor, VS Co
 http://localhost:8125/mcp/
 ```
 
-전송 프로토콜은 **Streamable HTTP**입니다. 끝에 슬래시(`/`)를 붙이는 것을 권장하며, 슬래시를 생략하는 클라이언트를 위해 서버가 자동으로 `/mcp`를 `/mcp/`로 리디렉션합니다.
-
-엔진이 시작되면 실제 바인딩된 주소가 다음과 같이 로그에 기록됩니다:
-
-```
-INFO MCP server listening at http://127.0.0.1:8125/mcp/
-```
+전송 프로토콜은 **Streamable HTTP**입니다. 끝에 슬래시(`/`)를 붙이는 것을 권장하며, 슬래시를 생략하는 클라이언트를 위해 서버는 `/mcp`에서도 응답합니다.
 
 ## 토큰 (Token) {: #token }
 
-Griptape Nodes는 컴퓨터의 다른 프로그램이 임의로 제어할 수 없도록 사용자가 설정한 앱의 연결만 허용합니다. 모든 요청은 `Authorization` 헤더로 전송되는 토큰을 포함해야 합니다:
+Griptape Nodes는 사용자가 설정한 앱의 연결만 허용합니다. 모든 요청은 `Authorization` 헤더로 전송되는 토큰을 포함해야 합니다:
 
 ```
 Authorization: Bearer <token>
 ```
 
-가장 쉬운 설정 방법은 에디터를 사용하는 것입니다. **Settings > MCP Servers**를 열고 **Connect Other Apps** 아래에서 **Generate Token**을 클릭하세요. 같은 섹션에 주소와 토큰이 표시되며, **Copy Config** 버튼을 누르면 Claude Code, Cursor, VS Code 또는 Claude Desktop용으로 준비된 구성이 복사됩니다. 새 토큰은 엔진을 재시작할 필요 없이 즉시 작동합니다.
+동일한 토큰이 MCP뿐만 아니라 엔진의 다른 직접 전송 계층인 `websocket_direct` 및 `http_direct`에 대한 연결도 허용합니다([자격 증명](../transports.md#credentials) 참조).
+
+가장 쉬운 설정 방법은 에디터를 사용하는 것입니다. **Settings > MCP Servers**를 열고 **Connect Other Apps** 아래에서 엔진이 생성한 토큰을 복사하세요(**Generate Token**은 토큰이 없을 때만 나타납니다). 같은 섹션에 주소와 토큰이 표시되며, **Copy Config** 버튼을 누르면 Claude Code, Cursor, VS Code 또는 Claude Desktop용으로 준비된 구성이 복사됩니다. 새 토큰은 엔진을 재시작할 필요 없이 즉시 작동합니다.
 
 토큰은 `GTN_ENGINE_ACCESS_TOKEN` 시크릿으로 저장됩니다. 환경 변수로 직접 설정하거나 **Secrets** 설정 페이지에서 설정할 수도 있습니다. 환경 변수가 저장된 시크릿보다 우선하며, 이 경우 에디터에서는 값을 변경할 수 없습니다. 예를 들어 `openssl rand -hex 32`의 출력처럼 충분히 긴 임의의 문자열이면 무엇이든 작동합니다. 토큰을 가진 대상은 무엇이든 엔진을 제어할 수 있으므로 외부에 노출되지 않도록 보관하세요.
 
-토큰이 설정되기 전까지는 외부 클라이언트가 연결할 수 없습니다. 엔진은 시작할 때마다 에디터 자체의 채팅 에이전트만 아는 임시 토큰을 생성합니다. 올바른 토큰이 없는 요청은 `401 Unauthorized`를 받습니다.
+Griptape Nodes Desktop이 이 엔진을 실행할 때는 Desktop이 자체적으로 토큰을 설정합니다. Connect Other Apps에는 토큰이 읽기 전용으로 표시되며, Desktop 자체 창에서는 Desktop의 [Settings > Engine Access Token](../desktop/app_settings.md#engine-access-token)으로 연결됩니다. 거기서 **Regenerate**를 누르면 엔진이 재시작되므로 실행 중이던 모든 워크플로우가 중지되고, 이전 토큰을 사용하던 앱은 다시 연결하기 전에 새 토큰으로 업데이트해야 합니다.
 
-헤더를 보낼 수 없는 클라이언트의 경우 `GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false`를 설정하여 검사를 끌 수 있습니다. 이렇게 하면 머신에서 실행되는 모든 프로그램이 엔진을 제어할 수 있으므로, 해당 머신에서 실행되는 모든 항목을 신뢰할 때만 사용하세요.
+설정된 토큰이 없으면 엔진은 처음 시작할 때 토큰을 하나 생성하여 `GTN_ENGINE_ACCESS_TOKEN` 시크릿으로 저장하므로 Connect Other Apps에는 항상 표시할 토큰이 있습니다(단, `GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false`인 경우에는 생성되지 않음). 에디터 자체의 채팅 에이전트도 동일한 토큰을 사용합니다. 올바른 토큰이 없는 요청은 `401 Unauthorized`를 받습니다. 웹 페이지도 연결할 수 없습니다. 서버는 CORS 헤더를 보내지 않으므로 브라우저가 페이지에서 응답을 읽지 못하게 차단하며, Griptape Nodes 에디터나 `transport_allowed_origins`에 나열된 origin에서 온 요청이 아니면 브라우저 요청을 즉시 거부합니다.
+
+헤더를 보낼 수 없는 클라이언트의 경우 `GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false`를 설정하세요. 그러면 MCP와 다른 직접 전송 계층은 로컬 프록시나 터널을 통하는 경우를 포함하여 루프백(loopback)을 통해 엔진에 도달하는 요청(MCP의 경우 `Host`가 `localhost` 또는 루프백 주소인 요청에 한함)을 토큰 없이도 수락하며, 그 외의 경로로 도착하는 요청에는 여전히 토큰이 필요합니다. 이렇게 하면 머신에서 실행되는 모든 프로그램이 엔진을 제어할 수 있으므로 해당 머신에서 실행되는 모든 항목을 신뢰할 때만 사용하세요.
 
 ## 라이브러리 도구 (Library tools) {: #library-tools }
 
@@ -56,19 +54,18 @@ http://localhost:8125/mcp/?libraries=acme_render_tools,paint_composite_tools
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
-| `GTN_MCP_SERVER_HOST` | `localhost` | 바인딩할 인터페이스. 명시적으로 지정하려면 `127.0.0.1`을, LAN 연결을 허용하려면 `0.0.0.0`을 사용하세요. |
-| `GTN_MCP_SERVER_PORT` | `8125` | TCP 포트. `0`으로 설정하면 OS가 사용 가능한 포트를 임의로 할당합니다. |
-| `GTN_MCP_SERVER_LOG_LEVEL` | `ERROR` | MCP 서버의 uvicorn 로그 레벨입니다. |
-| `GTN_ENGINE_ACCESS_TOKEN` | 시작 시마다 새로 생성 | 클라이언트가 전송하는 토큰입니다. [토큰 (Token)](#token)을 참조하세요. |
-| `GTN_REQUIRE_ENGINE_ACCESS_TOKEN` | `true` | 토큰 없이도 요청을 허용하려면 `false`로 설정하세요. |
+| `GTN_MCP_SERVER_HOST` | `localhost` | 바인딩할 IPv4 인터페이스. 명시적으로 지정하려면 `127.0.0.1`을, LAN 연결을 허용하려면 `0.0.0.0`을 사용하세요. |
+| `GTN_MCP_SERVER_PORT` | `8125` | TCP 포트. 컴퓨터의 각 엔진마다 고유한 포트가 필요합니다. |
+| `GTN_ENGINE_ACCESS_TOKEN` | 최초 1회 생성 | 클라이언트가 이 서버, `websocket_direct` 및 `http_direct`로 전송하는 토큰입니다. [토큰 (Token)](#token)을 참조하세요. |
+| `GTN_REQUIRE_ENGINE_ACCESS_TOKEN` | `true` | 이 서버와 다른 직접 전송 계층에서 루프백을 통해 도착하는 요청을 토큰 없이도 수락하려면 `false`로 설정하세요. |
 
-엔진은 `GTN_ENGINE_ACCESS_TOKEN`을 제외한 모든 변수를 `.env` 파일을 로드하기 전인 시작 시점에 읽으므로, 엔진을 실행하는 환경에서 설정하세요. `.env` 파일이나 Secrets 페이지의 항목은 적용되지 않습니다.
+엔진은 `GTN_ENGINE_ACCESS_TOKEN`과 `GTN_REQUIRE_ENGINE_ACCESS_TOKEN`을 제외한 모든 변수를 `.env` 파일을 로드하기 전인 시작 시점에 읽으므로, 엔진을 실행하는 환경에서 설정하세요(`.env` 파일이나 Secrets 페이지의 항목은 적용되지 않음). 위 두 변수는 `.env` 파일이나 Secrets 페이지에서도 가져올 수 있습니다. `GTN_REQUIRE_ENGINE_ACCESS_TOKEN`을 변경한 후에는 엔진을 재시작하세요.
 
-구성된 포트가 이미 사용 중인 경우 엔진은 OS가 할당한 포트로 대체합니다. 실제 URL은 시작 로그를 확인하세요.
+엔진은 정확히 이 주소에서 수신 대기합니다. 포트가 이미 사용 중인 경우(대개 다른 엔진이 점유) 엔진은 시작 시 "Address In Use" 메시지와 함께 중지됩니다. 한 컴퓨터에서 둘 이상의 엔진을 실행하려면 각 엔진에 `GTN_MCP_SERVER_PORT=8135`와 같이 고유한 포트를 부여하고 해당 엔진의 MCP 클라이언트가 그 포트를 가리키도록 설정하세요.
 
 !!! warning "기본적으로 로컬 전용 (Local-only by default)"
 
-    엔진은 `localhost`에 바인딩되므로 동일한 머신에 있는 프로세스만 접근할 수 있습니다. `localhost`에 바인딩된 경우 서버는 다른 호스트 이름으로 지정된 요청도 거부하여 웹 페이지가 DNS 리바인딩(rebinding)을 통해 접근하는 것을 차단합니다. `0.0.0.0`이나 다른 인터페이스에 바인딩된 경우에는 토큰이 유일한 보호 수단이며 일반 HTTP를 통해 암호화되지 않은 채로 전송됩니다. 신뢰하는 네트워크에서만 포트를 노출하세요.
+    엔진은 `localhost`에 바인딩되므로 동일한 머신에 있는 프로세스만 접근할 수 있습니다. 서버는 Griptape Nodes 에디터와 `transport_allowed_origins`에 있는 origin 이외의 페이지에서 오는 브라우저 요청을 거부하여, DNS 리바인딩(rebinding)이나 기타 방식을 통해 웹 페이지가 접근하는 것을 차단합니다. `0.0.0.0`이나 다른 인터페이스에 바인딩된 경우에는 토큰이 유일한 보호 수단이며 일반 HTTP를 통해 암호화되지 않은 채로 전송됩니다. 신뢰하는 네트워크에서만 포트를 노출하세요.
 
 ## 클라이언트 구성 {: #client-configuration }
 
@@ -174,7 +171,7 @@ Inspector는 브라우저 UI도 제공합니다:
 npx -y @modelcontextprotocol/inspector
 ```
 
-URL 필드에 `http://localhost:8125/mcp/`를 붙여넣고 전송 방식으로 **Streamable HTTP**를 선택한 뒤 `Authorization` 헤더를 추가합니다. 연결이 `TypeError: NetworkError when attempting to fetch resource` 오류로 실패하는 경우 대부분 CORS 문제입니다. 엔진의 MCP 서버는 현재 `Access-Control-Allow-Origin` 헤더를 내보내지 않으므로 브라우저의 교차 출처(cross-origin) 요청이 차단됩니다. 브라우저 대신 위의 CLI 명령을 사용하거나 브라우저 보안 설정을 완화한 상태로 inspector를 실행하세요.
+URL 필드에 `http://localhost:8125/mcp/`를 붙여넣고 전송 방식으로 **Streamable HTTP**를 선택한 뒤 `Authorization` 헤더를 추가합니다. 연결이 `403 Origin not allowed` 또는 네트워크 오류로 실패하는 경우 브라우저가 서버를 직접 호출하고 있는 것입니다. 서버는 해당 origin을 거부하고 CORS 헤더도 보내지 않으므로 `transport_allowed_origins`에 추가해도 해결되지 않습니다. 대신 위의 CLI 명령을 사용하세요.
 
 ## 워크플로우 선택하기 (Choose the workflow) {: #choose-the-workflow }
 

@@ -56,6 +56,12 @@ Griptape Nodes Desktop에는 에디터의 **Settings** 메뉴에서 접근하는
 
 **Direct Engine WebSocket URL**은 로컬 엔진이 바인딩하고 앱이 엔진과 직접 통신할 때 접속하는 주소입니다. 기본값인 `ws://127.0.0.1:18125`는 로컬 머신에서만 접근할 수 있는 루프백 소켓입니다. 엔진이 다른 위치에서 수신 대기하는 경우에만 변경한 후 엔진을 재시작하여 적용하세요. 이 연결의 엔진 쪽은 `websocket_direct` 전송 계층입니다. [전송 계층 (Transports)](../transports.md)을 참조하세요.
 
+## 엔진 액세스 토큰 (Engine Access Token) {: #engine-access-token }
+
+Griptape Nodes Desktop은 자신이 실행하는 엔진이 허용할 토큰을 생성합니다. 다른 모든 엔진과 마찬가지로 에디터 자체, `websocket_direct`, `http_direct` 및 MCP 등 모든 직접 연결에는 해당 토큰 또는 Griptape Cloud 연결 권한(connect grant)이 필요합니다. `GTN_REQUIRE_ENGINE_ACCESS_TOKEN=false`가 아닌 한 같은 컴퓨터에 있다는 이유만으로는 연결이 허용되지 않습니다. 스크립트, DCC 패널 또는 MCP 클라이언트를 연결하려면 토큰을 복사하세요. 이러한 클라이언트가 토큰을 사용하는 방법은 [다른 앱 연결하기](../mcp/external_clients.md#token)를, 토큰이 적용되는 전송 계층은 [자격 증명](../transports.md#credentials)을 참조하세요.
+
+눈 모양 버튼(**Show token**)을 누르면 토큰이 표시되고 **Copy**를 누르면 클립보드에 복사됩니다. **Regenerate**를 누르면 토큰이 교체되며 엔진이 재시작됩니다. 실행 중이던 모든 워크플로우가 중지되며, 이전 토큰을 사용하던 앱은 다시 연결하기 전에 새 토큰으로 업데이트해야 합니다.
+
 ## 라이선스 (License) {: #license }
 
 ![라이선스 섹션](../../assets/img/desktop/app_settings-license.png)
